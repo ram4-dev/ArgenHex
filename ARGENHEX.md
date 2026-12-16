@@ -41,7 +41,26 @@ soporta en macOS por ahora (Linux/Windows conservan el tagger inglés schema 3).
 La evaluación local dio 90/90 textos exactos contra la referencia Python v4,
 con ~20 ms de mediana por caso en Apple Silicon.
 
-## Compilar
+## App de macOS
+
+La app se empaqueta como `ArgenHex.app` (`CFBundleIdentifier`
+`com.argenhex.app`, ejecutable `argenhex`, URL scheme `argenhex`, build local
+`3.8.1`). El binario CLI conserva el alias `hex` y también responde como
+`argenhex`; los datos de usuario siguen en `~/Library/Application Support/hex` y
+`~/.config/hex` para no perder historial, modelos ni `hex.config.ts`.
+
+Compilar un build local sin cuenta de desarrollador (ad-hoc, updates off):
+
+```bash
+HEX_RELEASE_UNSIGNED=1 HEX_LOCAL_BUILD=1 \
+  HEX_DISABLE_FOUNDATION_MODELS=1 \
+  HEX_APP_ICON_RESOURCES=/Applications/Hex.app/Contents/Resources \
+  sh scripts/build-app.sh
+```
+
+`HEX_APP_ICON_RESOURCES` es un fallback para máquinas con Command Line Tools sin
+`actool`: copia `AppIcon.icns` y `Assets.car` ya compilados. Con Xcode completo el
+script compila `app/AppIcon.icon` como siempre.
 
 El fork incluye dos ajustes de `build.rs` para compilar con Command Line Tools
 sin Xcode completo:
@@ -49,10 +68,6 @@ sin Xcode completo:
 - agrega la ruta de Swift de CLT (`/Library/Developer/CommandLineTools/usr/lib/swift/macosx`);
 - si `HEX_DISABLE_FOUNDATION_MODELS` está definido, compila el puente de Apple
   Intelligence sin FoundationModels.
-
-```bash
-HEX_DISABLE_FOUNDATION_MODELS=1 cargo build --locked --bin hex
-```
 
 Para compilar en esta máquina se usó Rust nightly (por APIs recientes de la
 biblioteca estándar) y el `rust-toolchain` local; ver el historial del fork.
