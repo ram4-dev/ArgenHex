@@ -200,6 +200,12 @@ pub(super) fn is_installed(folder: &std::path::Path) -> bool {
     }
 }
 
+/// Whether a folder holds the installed schema-4 Spanish bundle.
+#[cfg(not(test))]
+pub(super) fn is_es_installed(folder: &std::path::Path) -> bool {
+    es::is_installed(folder)
+}
+
 /// Compiles the schema-selected package inside `folder` ahead of the first run.
 #[cfg(all(target_os = "macos", not(test)))]
 pub(super) fn precompile_macos(folder: &std::path::Path) -> Result<(), Skip> {

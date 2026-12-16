@@ -20,6 +20,8 @@ pub(super) struct Artifact {
     pub(super) root: &'static str,
     /// What the package and the compiled model are called here.
     pub(super) name: &'static str,
+    /// Direct archive URL when the model is not on the upstream Hex release.
+    pub(super) direct_url: Option<&'static str>,
 }
 
 /// The v3.1 tagger on macOS: INT8 Core ML package + BPE tokenizer + runtime.json.
@@ -31,6 +33,7 @@ pub(super) const TAGGER_V3_MACOS: Artifact = Artifact {
     sha256: "7fe0c6d2d0330ad0ed7ceaf82c518cef4c04b12b28dfd12490a7dca9cdc1f603",
     root: "cleanup-v3",
     name: "HexCleanupTagger-3-macos",
+    direct_url: None,
 };
 
 /// The v3.1 tagger on Windows and Linux: INT8 ONNX + BPE tokenizer + runtime.json.
@@ -42,6 +45,22 @@ pub(super) const TAGGER_V3_ONNX: Artifact = Artifact {
     sha256: "e8e468e3e36b45a0c62f6aab136a49ecb0de451e43690f02bffe5303140c42ce",
     root: "cleanup-v3",
     name: "HexCleanupTagger-3-onnx",
+    direct_url: None,
+};
+
+/// The Spanish/Rioplatense tagger on macOS: a schema-4 Core ML package,
+/// BPE tokenizer, and runtime.json, published on Hugging Face.
+#[cfg(any(target_os = "macos", test))]
+pub(super) const TAGGER_ES_MACOS: Artifact = Artifact {
+    tag: "argenhex-cleanup-es",
+    asset: "argenhex-cleanup-es-macos.zip",
+    bytes: 526_591_138,
+    sha256: "8e585d13440b4b810e38b4c060025819bf57e08baff77ff5c028bf33e67aedf5",
+    root: "cleanup-es",
+    name: "ArgenHex-Cleanup-ES-macos",
+    direct_url: Some(
+        "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip",
+    ),
 };
 
 /// The package unpacks to 28.5 MB in seven entries; anything far from that
@@ -51,12 +70,21 @@ const LIMITS: Limits = Limits {
     bytes: 64 << 20,
 };
 
+/// The Spanish package unpacks to about 570 MiB in ten entries.
+#[cfg(any(target_os = "macos", test))]
+const LIMITS_ES: Limits = Limits {
+    entries: 32,
+    bytes: 600 << 20,
+};
+
 impl Artifact {
     pub(super) fn url(&self) -> String {
-        format!(
-            "https://github.com/anomalyco/hex/releases/download/{}/{}",
-            self.tag, self.asset
-        )
+        self.direct_url.map(str::to_owned).unwrap_or_else(|| {
+            format!(
+                "https://github.com/anomalyco/hex/releases/download/{}/{}",
+                self.tag, self.asset
+            )
+        })
     }
 
     fn partial(&self, folder: &Path) -> PathBuf {
@@ -125,7 +153,7 @@ pub(super) fn install_folder(
     fetch_archive: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<PathBuf> {
     fs::create_dir_all(models_dir)?;
-    let lock = File::create(models_dir.join(".cleanup-v3.install.lock"))?;
+    let lock = File::create(models_dir.join(format!(".{}.install.lock", artifact.root)))?;
     lock.lock_exclusive()?;
     let target = models_dir.join(artifact.root);
     if pin_matches(&target, artifact) && is_ready(&target) {
@@ -143,7 +171,19 @@ pub(super) fn install_folder(
     let staging = models_dir.join(format!(".{}.unpacking", artifact.name));
     remove_dir(&staging)?;
     fs::create_dir_all(&staging)?;
-    let unpacked = archive::unpack(&partial, &staging, artifact.root, LIMITS).and_then(|()| {
+    let limits = if artifact.root == "cleanup-es" {
+        #[cfg(any(target_os = "macos", test))]
+        {
+            LIMITS_ES
+        }
+        #[cfg(not(any(target_os = "macos", test)))]
+        {
+            LIMITS
+        }
+    } else {
+        LIMITS
+    };
+    let unpacked = archive::unpack(&partial, &staging, artifact.root, limits).and_then(|()| {
         let extracted = staging.join(artifact.root);
         fs::write(extracted.join(".pin"), artifact.sha256)?;
         if !is_ready(&extracted) {
@@ -159,66 +199,102 @@ pub(super) fn install_folder(
     Ok(target)
 }
 
-/// Starts installing Cleanup Tagger v3.1 in the background unless an install is
-/// already running or failed within the last minute (offline cooldown).
+/// Runs one model install in the background, with a one-minute offline cooldown.
 #[cfg(not(test))]
-pub(super) fn start_install() {
+fn start_install_with(
+    artifact: &'static Artifact,
+    installing: &'static std::sync::atomic::AtomicBool,
+    last_failure: &'static std::sync::Mutex<Option<std::time::Instant>>,
+    is_ready: fn(&Path) -> bool,
+    warm: fn(),
+) {
     use crate::desktop::process_exit::quitting;
-    use std::sync::Mutex;
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::Ordering;
     use std::time::{Duration, Instant};
 
     const RETRY_COOLDOWN: Duration = Duration::from_secs(60);
-    static INSTALLING: AtomicBool = AtomicBool::new(false);
-    static LAST_FAILURE: Mutex<Option<Instant>> = Mutex::new(None);
 
     if quitting()
-        || LAST_FAILURE
+        || last_failure
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .is_some_and(|at| at.elapsed() < RETRY_COOLDOWN)
-        || INSTALLING.swap(true, Ordering::AcqRel)
+        || installing.swap(true, Ordering::AcqRel)
     {
         return;
     }
     let spawned = std::thread::Builder::new()
         .name("hex-cleanup-model".into())
-        .spawn(|| {
+        .spawn(move || {
             let started = Instant::now();
-            #[cfg(target_os = "macos")]
-            let artifact = &TAGGER_V3_MACOS;
-            #[cfg(not(target_os = "macos"))]
-            let artifact = &TAGGER_V3_ONNX;
-
             let installed = crate::transcription::models::models_dir().and_then(|models_dir| {
-                let folder =
-                    install_folder(artifact, &models_dir, super::v2::is_installed, |partial| {
-                        fetch(artifact, partial)
-                    })?;
+                let folder = install_folder(artifact, &models_dir, is_ready, |partial| {
+                    fetch(artifact, partial)
+                })?;
                 #[cfg(target_os = "macos")]
                 super::v2::precompile_macos(&folder).map_err(|skip| eyre!(skip.reason()))?;
                 Ok(folder)
             });
-            INSTALLING.store(false, Ordering::Release);
+            installing.store(false, Ordering::Release);
             match installed {
                 Ok(_) => {
-                    *LAST_FAILURE.lock().unwrap_or_else(|e| e.into_inner()) = None;
+                    *last_failure.lock().unwrap_or_else(|e| e.into_inner()) = None;
                     tracing::info!(
                         elapsed_ms = started.elapsed().as_millis() as u64,
-                        "the cleanup v3 model is installed"
+                        model = artifact.name,
+                        "the cleanup model is installed"
                     );
-                    super::v2::warm();
+                    warm();
                 }
                 Err(error) if !quitting() => {
-                    *LAST_FAILURE.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
-                    tracing::debug!(%error, "could not install the cleanup v3 model");
+                    *last_failure.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+                    tracing::debug!(%error, model = artifact.name, "could not install the cleanup model");
                 }
                 Err(_) => {}
             }
         });
     if spawned.is_err() {
-        INSTALLING.store(false, Ordering::Release);
+        installing.store(false, Ordering::Release);
     }
+}
+
+/// Starts installing Cleanup Tagger v3.1 in the background unless an install is
+/// already running or failed within the last minute (offline cooldown).
+#[cfg(not(test))]
+pub(super) fn start_install() {
+    use std::sync::Mutex;
+    use std::sync::atomic::AtomicBool;
+
+    static INSTALLING: AtomicBool = AtomicBool::new(false);
+    static LAST_FAILURE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    #[cfg(target_os = "macos")]
+    let artifact = &TAGGER_V3_MACOS;
+    #[cfg(not(target_os = "macos"))]
+    let artifact = &TAGGER_V3_ONNX;
+    start_install_with(
+        artifact,
+        &INSTALLING,
+        &LAST_FAILURE,
+        super::v2::is_installed,
+        super::v2::warm,
+    );
+}
+
+/// Starts installing the Spanish/Rioplatense tagger on macOS in the background.
+#[cfg(all(not(test), target_os = "macos"))]
+pub(super) fn start_install_es() {
+    use std::sync::Mutex;
+    use std::sync::atomic::AtomicBool;
+
+    static INSTALLING: AtomicBool = AtomicBool::new(false);
+    static LAST_FAILURE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    start_install_with(
+        &TAGGER_ES_MACOS,
+        &INSTALLING,
+        &LAST_FAILURE,
+        super::v2::is_es_installed,
+        super::v2::warm_es,
+    );
 }
 
 #[cfg(test)]
@@ -246,6 +322,7 @@ mod tests {
             sha256: Box::leak(digest.into_boxed_str()),
             root: "cleanup-v3",
             name: "HexCleanupTagger-3-onnx",
+            direct_url: None,
         };
         let ready = |dir: &Path| {
             dir.join("tokenizer.json").is_file()
@@ -299,6 +376,10 @@ mod tests {
         assert_eq!(
             TAGGER_V3_ONNX.url(),
             "https://github.com/anomalyco/hex/releases/download/model-cleanup-tagger-3/HexCleanupTagger-3-onnx.zip"
+        );
+        assert_eq!(
+            TAGGER_ES_MACOS.url(),
+            "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip"
         );
     }
 }

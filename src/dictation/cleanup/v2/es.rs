@@ -205,6 +205,12 @@ impl super::super::tagger::Runtime for TaggerRuntime {
     fn load(&self) -> Result<Model, Skip> {
         let folder = folder().map_err(|e| Skip::Failed(e.to_string()))?;
         if uses_default_folder() && !is_installed(&folder) {
+            #[cfg(target_os = "macos")]
+            {
+                super::super::model::start_install_es();
+                return Err(Skip::ModelMissing);
+            }
+            #[cfg(not(target_os = "macos"))]
             return Err(Skip::NotInstalled);
         }
         Runtime::load(&folder).map(|runtime| Model::Es(Box::new(runtime)))
