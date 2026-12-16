@@ -150,13 +150,13 @@ pub(super) fn rows(ui: &Ui, p: Paint) -> Vec<El> {
         let (message, label) = match action {
             Action::Replace => (
                 tr(
-                    "Hex will use ⇧⌘3 for full screen, ⇧⌘4 for area selection and ⇧⌘5 for the toolbar. This turns off these macOS shortcuts system-wide, even after you quit Hex. You can restore both sets of shortcuts here anytime.",
+                    "ArgenHex will use ⇧⌘3 for full screen, ⇧⌘4 for area selection and ⇧⌘5 for the toolbar. This turns off these macOS shortcuts system-wide, even after you quit Hex. You can restore both sets of shortcuts here anytime.",
                 ),
                 tr("Replace"),
             ),
             Action::Restore => (
                 tr(
-                    "Restore the previous Hex and macOS screenshot shortcuts, including shortcuts that were off?",
+                    "Restore the previous ArgenHex and macOS screenshot shortcuts, including shortcuts that were off?",
                 ),
                 tr("Restore"),
             ),
@@ -182,7 +182,7 @@ pub(super) fn rows(ui: &Ui, p: Paint) -> Vec<El> {
     if state.failed {
         rows.push(note(
             "system-shortcuts-error",
-            tr("Couldn’t finish changing shortcuts. Check for conflicts in Hex and in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then try again."),
+            tr("Couldn’t finish changing shortcuts. Check for conflicts in ArgenHex and in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then try again."),
             p.danger(),
         ));
     }

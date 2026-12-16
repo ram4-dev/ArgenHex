@@ -20,9 +20,9 @@ pub(super) enum MeetingHold {
 impl MeetingHold {
     fn reason(self) -> &'static str {
         match self {
-            Self::Recording => tr("Hex is recording a meeting. You can restart once it ends."),
+            Self::Recording => tr("ArgenHex is recording a meeting. You can restart once it ends."),
             Self::Finishing => {
-                tr("Hex is finishing the recording. You can restart when it’s done.")
+                tr("ArgenHex is finishing the recording. You can restart when it’s done.")
             }
         }
     }

@@ -29,7 +29,7 @@ pub(in crate::rune_ui) fn rows_v2(ui: &Ui, p: Paint) -> El {
     let (title, rows) = if tutorial_done(ui) {
         (tr("Agents"), done_rows(ui, p))
     } else {
-        (tr("Use Hex from your coding agent"), step_rows(ui, p))
+        (tr("Use ArgenHex from your coding agent"), step_rows(ui, p))
     };
     let errors = [
         state.cli_error.as_ref().map(|error| {
@@ -400,7 +400,7 @@ fn transcript(p: Paint) -> El {
     }
     session.child(line(
         "reply",
-        tr("Here's what Hex can do. Want me to turn on Learn from your fixes?").to_owned(),
+        tr("Here's what ArgenHex can do. Want me to turn on Learn from your fixes?").to_owned(),
         k.c.text_base,
     ))
 }
@@ -462,7 +462,7 @@ fn ready_agents(state: &AgentCard) -> Vec<&'static str> {
 /// What you'd say, as the lab words it.
 fn lab_title(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex and help me set it up"),
+        Prompt::Teach => tr("Teach me about ArgenHex and help me set it up"),
         Prompt::Vocabulary => tr("Find misheard words and add them to Vocabulary"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }
@@ -471,7 +471,7 @@ fn lab_title(prompt: Prompt) -> &'static str {
 /// A prompt's pill.
 fn pill_label(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex"),
+        Prompt::Teach => tr("Teach me about ArgenHex"),
         Prompt::Vocabulary => tr("Fix misheard words"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }

@@ -1,4 +1,4 @@
-//! More on `"Setting up Hex"` than a title and a percentage: the details a
+//! More on `"Setting up ArgenHex"` than a title and a percentage: the details a
 //! download page owes you, how much is down and that your voice stays on
 //! this computer.
 
@@ -44,14 +44,14 @@ pub(super) fn note(p: Paint, s: &Onboard) -> Option<El> {
             marked(
                 p,
                 &glyphs::LOCK,
-                tr("Hex hears you on this computer. Your voice never leaves it."),
+                tr("ArgenHex hears you on this computer. Your voice never leaves it."),
             ),
         )),
         Step::Try | Step::TryHearing | Step::TryHeard | Step::Ready
             if s.live.as_ref().is_some_and(|live| live.mic_stays_open()) =>
         {
             let why = tr(
-                "macOS shows the mic as on because Hex keeps it warm, so dictation starts instantly.",
+                "macOS shows the mic as on because ArgenHex keeps it warm, so dictation starts instantly.",
             );
             let only = tr_fill(
                 if s.toggle {

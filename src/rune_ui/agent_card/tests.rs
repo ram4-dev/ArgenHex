@@ -147,7 +147,7 @@ fn the_card_is_second_on_general_and_on_screen_when_the_window_opens() {
         }
     }
     for title in [
-        "Teach me about Hex and help me configure it",
+        "Teach me about ArgenHex and help me configure it",
         "Find misheard words in my history and add them to Vocabulary",
         "Summarize my last meeting",
         "Copies agent instructions with anoma.ly/hex/skill.md",
@@ -182,11 +182,11 @@ fn a_prompt_copies_its_words_and_says_copied() {
     );
     assert_eq!(
         Prompt::Vocabulary.text(),
-        "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+        "Read my recent ArgenHex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my ArgenHex vocabulary using `hex vocabulary add`."
     );
     assert_eq!(
         Prompt::Meeting.text(),
-        "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+        "Read my most recent ArgenHex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
     );
 }
 
@@ -383,7 +383,7 @@ fn one_press_leaves_another_program_s_hex_and_still_writes_the_skill() {
     let mut rt = window("mac-settings", &home, Some(env));
     assert!(
         shows(&rt, "Install skill"),
-        "the link isn't Hex's to make, so the button doesn't offer it"
+        "the link isn't ArgenHex's to make, so the button doesn't offer it"
     );
     tap(&mut rt, "agent-install");
     assert_eq!(

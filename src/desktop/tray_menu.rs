@@ -142,13 +142,13 @@ mod tray {
 
         pub(crate) fn tooltip(&self) -> &'static str {
             if self.recording() {
-                tr("Hex Dictation: recording")
+                tr("ArgenHex Dictation: recording")
             } else if self.transcribing() {
-                tr("Hex Dictation: transcribing")
+                tr("ArgenHex Dictation: transcribing")
             } else if self.update.is_some() {
-                tr("Hex Dictation: update available")
+                tr("ArgenHex Dictation: update available")
             } else {
-                tr("Hex Dictation")
+                tr("ArgenHex Dictation")
             }
         }
 
@@ -166,7 +166,7 @@ mod tray {
                 menu.push(TrayItem::action("status", status).enabled(false));
                 menu.push(TrayItem::Separator);
             }
-            menu.push(TrayItem::action("show", tr("Show Hex")));
+            menu.push(TrayItem::action("show", tr("Show ArgenHex")));
             menu.push(
                 TrayItem::action("paste-last", tr("Paste last dictation")).enabled(self.listening),
             );
@@ -233,8 +233,8 @@ mod tray {
                     TrayItem::action("update", offer.label.clone())
                 }
             }));
-            menu.push(TrayItem::action("toggle", tr("Enable / Disable Hex")));
-            menu.push(TrayItem::action("quit", tr("Quit Hex")));
+            menu.push(TrayItem::action("toggle", tr("Enable / Disable ArgenHex")));
+            menu.push(TrayItem::action("quit", tr("Quit ArgenHex")));
             menu
         }
     }
@@ -356,7 +356,7 @@ mod tests {
             Some(TrayCommand::PasteLast)
         );
         assert_eq!(TrayCommand::from_id("status"), None);
-        assert_eq!(view.tooltip(), "Hex Dictation: recording");
+        assert_eq!(view.tooltip(), "ArgenHex Dictation: recording");
         // Meetings on adds its items after Paste last dictation.
         let meeting = TrayView {
             meetings: Some(MeetingTray::Recording),
@@ -467,6 +467,6 @@ mod tests {
             &DesktopUpdateStatus::Current,
             Vec::new(),
         );
-        assert_eq!(stopped.tooltip(), "Hex Dictation");
+        assert_eq!(stopped.tooltip(), "ArgenHex Dictation");
     }
 }

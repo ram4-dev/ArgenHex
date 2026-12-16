@@ -138,7 +138,7 @@ pub(super) fn card(ui: &Ui, p: Paint) -> El {
         "record-microphone",
         tr("Microphone"),
         (mic == 1).then(|| {
-            tr("If audio can’t be added to the video, Hex saves it as a separate WAV file")
+            tr("If audio can’t be added to the video, ArgenHex saves it as a separate WAV file")
         }),
         segmented(
             p,

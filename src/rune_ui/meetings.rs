@@ -1001,8 +1001,8 @@ fn empty_state(ui: &Ui, p: Paint) -> El {
     use crate::app_settings::MeetingPolicy;
     // Says what happens next, from the answer setup chose.
     let hint = match ui.settings.meetings.default_policy {
-        MeetingPolicy::Ask => tr("Hex offers to record when a call starts."),
-        MeetingPolicy::AlwaysRecord => tr("Hex starts recording when a call starts."),
+        MeetingPolicy::Ask => tr("ArgenHex offers to record when a call starts."),
+        MeetingPolicy::AlwaysRecord => tr("ArgenHex starts recording when a call starts."),
         MeetingPolicy::NeverOffer => tr("Record a call to get its transcript and notes here."),
     };
     let badge = 40.0 + tune!(p, badge_delta, 0.0);
@@ -1074,14 +1074,14 @@ fn system_audio_notice(p: Paint) -> El {
                 .shrink()
                 .gap(2.0)
                 .child(
-                    text(tr("Hex can't hear the other participants"))
+                    text(tr("ArgenHex can't hear the other participants"))
                         .key("title")
                         .font(p.k.ty.ui_medium)
                         .color(c.fg),
                 )
                 .child(
                     text(tr(
-                        "Only your microphone is recorded until Hex is allowed in Screen & System Audio Recording.",
+                        "Only your microphone is recorded until ArgenHex is allowed in Screen & System Audio Recording.",
                     ))
                     .key("detail")
                     .font(DESCRIPTION)

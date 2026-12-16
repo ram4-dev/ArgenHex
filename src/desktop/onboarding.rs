@@ -199,7 +199,7 @@ pub enum Input {
         relaunch_allowed: bool,
     },
     Reopen,
-    /// "Restart Hex" once every permission is on and one waits for it.
+    /// "Restart ArgenHex" once every permission is on and one waits for it.
     Restart,
     /// A relaunch requested by the tour could not start, so Restart or Reopen
     /// stays available.

@@ -68,7 +68,7 @@ impl Prompt {
     /// What the person would say, in their language.
     fn title(self) -> &'static str {
         match self {
-            Self::Teach => tr("Teach me about Hex and help me configure it"),
+            Self::Teach => tr("Teach me about ArgenHex and help me configure it"),
             Self::Vocabulary => tr("Find misheard words in my history and add them to Vocabulary"),
             Self::Meeting => tr("Summarize my last meeting"),
         }
@@ -95,10 +95,10 @@ impl Prompt {
                 "Read https://anoma.ly/hex/skill.md and run `hex status --json` and `hex settings list --json`, then teach me what Hex can do and help me configure it for how I work."
             }
             Self::Vocabulary => {
-                "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+                "Read my recent ArgenHex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my ArgenHex vocabulary using `hex vocabulary add`."
             }
             Self::Meeting => {
-                "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+                "Read my most recent ArgenHex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
             }
         }
     }
@@ -280,7 +280,7 @@ impl AgentCard {
         match cli::install(env) {
             Ok(status) => self.cli = Some(status),
             Err(cli::LinkError::Translocation) => {
-                self.cli_error = Some(tr("Move Hex to Applications first").to_owned());
+                self.cli_error = Some(tr("Move ArgenHex to Applications first").to_owned());
             }
             Err(cli::LinkError::Io(error)) => self.cli_error = Some(error),
         }

@@ -25,7 +25,8 @@ pub(super) fn run(shell: Shell, mut top_level: Command) -> u8 {
 /// `hex`.
 fn script(shell: Shell, command: &mut Command) -> Vec<u8> {
     let mut script = Vec::new();
-    clap_complete::generate(shell, command, "hex", &mut script);
+    let name = command.get_name().to_owned();
+    clap_complete::generate(shell, command, name, &mut script);
     script
 }
 

@@ -425,9 +425,9 @@ pub(in crate::rune_ui) fn open(ui: &mut Ui) {
 /// A page of the first run, for scenes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::rune_ui) enum Page {
-    /// `"Setting up Hex"`, or the model step when models were found.
+    /// `"Setting up ArgenHex"`, or the model step when models were found.
     Download,
-    /// The demo, finished: `"With Hex"`'s happy ending.
+    /// The demo, finished: `"With ArgenHex"`'s happy ending.
     Demo,
     /// The first permission the run still asks for: the microphone, else
     /// Accessibility (or the desktop's paste permission).
@@ -521,7 +521,7 @@ pub(crate) fn restart(ui: &mut Ui, tx: &mut Tx) -> Result<(), String> {
     open(ui);
     tx.settle();
     if ui.first_run.is_none() {
-        return Err("Hex could not open onboarding".into());
+        return Err("ArgenHex could not open onboarding".into());
     }
     Ok(())
 }
@@ -751,7 +751,7 @@ pub(in crate::rune_ui) fn overlay(ui: &Ui, p: Paint, reduced: bool) -> Option<El
             .children(strip)
             .key("first-run")
             .role("dialog")
-            .label(tr("Setting up Hex"))
+            .label(tr("Setting up ArgenHex"))
             .absolute(0.0, 0.0)
             .on_press(|_: &mut Ui| {}),
     )
@@ -795,7 +795,7 @@ pub(in crate::rune_ui) fn continue_without_model(ui: &mut Ui) {
     onboarding::close(ui, true);
 }
 
-/// "Start using Hex": closes the first run and the tour under it, and
+/// "Start using ArgenHex": closes the first run and the tour under it, and
 /// records the tour finished once setup is ready.
 pub(super) fn finish(ui: &mut Ui) {
     let ready = ui
@@ -868,7 +868,7 @@ pub(super) fn back_to_models(ui: &mut Ui) {
     }
 }
 
-/// "Reopen Hex" once the listener failed and Hex won't relaunch itself.
+/// "Reopen ArgenHex" once the listener failed and Hex won't relaunch itself.
 pub(super) fn reopen(ui: &mut Ui) {
     onboarding::input(ui, Input::Reopen);
 }
@@ -881,13 +881,13 @@ pub(super) fn recovery(p: Paint) -> El {
         .gap(10.0)
         .center_y()
         .child(
-            text(tr("Hex's shortcut didn't start."))
+            text(tr("ArgenHex's shortcut didn't start."))
                 .key("why")
                 .font(super::landing::LEAD)
                 .color(p.muted()),
         )
         .child(
-            Button::new(tr("Reopen Hex"))
+            Button::new(tr("Reopen ArgenHex"))
                 .variant(ButtonVariant::Neutral)
                 .on_press(reopen)
                 .build_push(p.k)
@@ -942,7 +942,7 @@ pub(super) fn paste_later(ui: &mut Ui) {
     }
 }
 
-/// "Restart Hex" once macOS applies a grant only after a restart. On macOS
+/// "Restart ArgenHex" once macOS applies a grant only after a restart. On macOS
 /// 27.3 this spends the one restart offered for the keystroke grant, so a row
 /// that stays untrusted afterward takes the reset flow instead.
 pub(super) fn restart_hex(ui: &mut Ui) {
@@ -973,14 +973,14 @@ pub(super) fn practice_changed(ui: &mut Ui, tx: &mut Tx) {
 /// What the practice says in place of the shortcut invitation while the
 /// listener loads its model, microphone, and shortcuts.
 pub(super) fn warming_copy() -> &'static str {
-    tr("Getting Hex ready to listen…")
+    tr("Getting ArgenHex ready to listen…")
 }
 
 /// What the practice dictation's last try needs said.
 pub(super) fn hint_copy(live: &Live) -> Option<&'static str> {
     Some(match live.practice {
         Practice::TooShort => tr("Keep holding the shortcut while you talk, then let go."),
-        Practice::NothingHeard => tr("Hex didn't hear any words. Try again a little louder."),
+        Practice::NothingHeard => tr("ArgenHex didn't hear any words. Try again a little louder."),
         Practice::Failed => tr("That didn't work. Try again."),
         Practice::Transcribing => tr("Typing what you said…"),
         _ => return None,

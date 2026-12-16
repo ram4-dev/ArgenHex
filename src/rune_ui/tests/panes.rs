@@ -1267,7 +1267,10 @@ fn the_practice_game_follows_hex_s_own_dictation_on_every_os() {
         assert!(!holding(&rt));
         onboarding::input(&mut rt.state, Input::Dictation(Observation::Started));
         refresh(&mut rt);
-        assert!(holding(&rt), "{scene}: the shortcut held, as Hex records");
+        assert!(
+            holding(&rt),
+            "{scene}: the shortcut held, as ArgenHex records"
+        );
         onboarding::input(&mut rt.state, Input::Dictation(Observation::Transcribing));
         refresh(&mut rt);
         assert!(!holding(&rt), "{scene}: released");
@@ -1278,7 +1281,7 @@ fn the_practice_game_follows_hex_s_own_dictation_on_every_os() {
 /// is getting ready instead of inviting a hold that does nothing.
 #[test]
 fn the_practice_page_waits_for_the_listener() {
-    let warming = "Getting Hex ready to listen…";
+    let warming = "Getting ArgenHex ready to listen…";
     let warming_state = |rt: &mut Runtime<Ui>, warming: bool| {
         if let Some(view) = &mut rt.state.view {
             view.listener.warming = warming;
@@ -2504,7 +2507,7 @@ fn a_refused_microphone_points_to_system_settings() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "Switch on Hex in System Settings")
+            .any(|text| text == "Switch on ArgenHex in System Settings")
     );
     tap(&mut rt, "mic-pill-allow");
     assert_eq!(
@@ -2520,7 +2523,7 @@ fn windows_onboarding_asks_only_for_the_microphone_switch() {
     let mut rt = runtime("windows-onboarding-microphone", true, PANE_SIZE);
     let shown = texts(&rt);
     assert!(
-        shown.iter().any(|text| text == "Let Hex hear you"),
+        shown.iter().any(|text| text == "Let ArgenHex hear you"),
         "{shown:?}"
     );
     assert!(rt.find("ax-row").is_none(), "no Accessibility on Windows");
@@ -2549,7 +2552,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older ArgenHex entry can keep this off")
     );
     tap(&mut rt, "ax-pill-allow");
     assert_eq!(
@@ -2567,7 +2570,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older ArgenHex entry can keep this off")
     );
     tap(&mut rt, "permission-accessibility-allow");
     assert_eq!(
@@ -2588,7 +2591,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older ArgenHex entry can keep this off")
     );
     tap(&mut rt, "meeting-system-audio-allow");
     assert_eq!(
@@ -2609,11 +2612,11 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     rt.state.platform.accessibility_split = true;
     refresh(&mut rt);
     let shown = texts(&rt);
-    assert!(shown.iter().any(|text| text == "Restart Hex"));
+    assert!(shown.iter().any(|text| text == "Restart ArgenHex"));
     assert!(
         shown
             .iter()
-            .any(|text| text == "Turns on when Hex restarts")
+            .any(|text| text == "Turns on when ArgenHex restarts")
     );
     assert!(!shown.iter().any(|text| text == "Still grey? Fix it"));
     tap(&mut rt, "permission-accessibility-allow");
@@ -2630,7 +2633,7 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     refresh(&mut rt);
     let shown = texts(&rt);
     assert!(shown.iter().any(|text| text == "Still grey? Fix it"));
-    assert!(!shown.iter().any(|text| text == "Restart Hex"));
+    assert!(!shown.iter().any(|text| text == "Restart ArgenHex"));
     tap(&mut rt, "permission-accessibility-allow");
     assert_eq!(
         asked(&rt),
@@ -2644,7 +2647,7 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     rt.state.platform.accessibility_restart_done = false;
     rt.state.platform.note_stale(PermissionKind::Accessibility);
     refresh(&mut rt);
-    assert!(texts(&rt).iter().any(|text| text == "Restart Hex"));
+    assert!(texts(&rt).iter().any(|text| text == "Restart ArgenHex"));
     assert!(!texts(&rt).iter().any(|text| text == "Still grey? Fix it"));
 }
 
@@ -3360,10 +3363,10 @@ fn signature_shows_its_line_on_its_card_while_on() {
 
     // A valid draft saves, and an empty one saves too (it appends nothing).
     rt.update(|ui, _| {
-        ui.lab_store.signature = rune::TextEdit::new("Dax, from Hex".to_string());
+        ui.lab_store.signature = rune::TextEdit::new("Dax, from ArgenHex".to_string());
     });
     rt.state.flush_drafts();
-    assert_eq!(rt.state.settings.labs.signature_text, "Dax, from Hex");
+    assert_eq!(rt.state.settings.labs.signature_text, "Dax, from ArgenHex");
     refresh(&mut rt);
     assert!(rt.find("signature-text-error").is_none());
     rt.update(|ui, _| ui.lab_store.signature = rune::TextEdit::new(String::new()));

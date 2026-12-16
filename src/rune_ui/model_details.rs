@@ -126,7 +126,7 @@ pub(super) fn section(ui: &Ui, p: Paint, model: &ModelDefinition) -> Option<El> 
         .child(line(
             p,
             "experimental",
-            tr("Experimental: Hex has run it only on Linux (Vulkan) so far.").to_owned(),
+            tr("Experimental: ArgenHex has run it only on Linux (Vulkan) so far.").to_owned(),
         ))
         .child(
             text(details.attribution)

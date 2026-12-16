@@ -940,7 +940,7 @@ fn unsaved_name(folder: &std::path::Path, extension: &str) -> String {
         extension,
     );
     #[cfg(not(target_os = "macos"))]
-    let path = folder.join(format!("Hex Screenshot.{extension}"));
+    let path = folder.join(format!("ArgenHex Screenshot.{extension}"));
     path.file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
@@ -1176,7 +1176,7 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) {
     use rune::{
         DisplayTarget, KeyPolicy, OverlayInput, OverlayOptions, OverlayPlacement, OverlaySpec,
     };
-    let spec = OverlaySpec::new("Hex screenshot editor", (1440.0, 900.0), view::view)
+    let spec = OverlaySpec::new("ArgenHex screenshot editor", (1440.0, 900.0), view::view)
         .options(OverlayOptions {
             placement: Some(OverlayPlacement::FullScreen),
             display: DisplayTarget::UnderPointer,

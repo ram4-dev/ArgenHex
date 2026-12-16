@@ -74,7 +74,7 @@ struct Panel {
 }
 
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) {
-    let spec = OverlaySpec::new("Hex screenshot history", SIZE, view::panel)
+    let spec = OverlaySpec::new("ArgenHex screenshot history", SIZE, view::panel)
         .options(OverlayOptions {
             keys: KeyPolicy::OnDemand,
             input: OverlayInput::All,

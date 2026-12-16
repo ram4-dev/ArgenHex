@@ -1,4 +1,4 @@
-//! `"Without Hex"` as one timeline, played from a [`Script`]: a scene file
+//! `"Without ArgenHex"` as one timeline, played from a [`Script`]: a scene file
 //! in `scenes/` (syntax in `scenes/README.md`). In the shipping scene Jay
 //! (CEO) is presenting to the investors and asks whether we're ready to
 //! ship; you type the answer by hand, slow and shaky, then frantic, and every
@@ -32,13 +32,13 @@ pub(crate) struct Timing {
     pub(crate) panic_pace: f64,
     /// The silence after the accidental send, before `"Read"`.
     pub(crate) freeze: f64,
-    /// `"With Hex"`: how far apart the cheers land.
+    /// `"With ArgenHex"`: how far apart the cheers land.
     pub(crate) cheer: f64,
-    /// How long the removal holds before `"With Hex"`.
+    /// How long the removal holds before `"With ArgenHex"`.
     pub(crate) fired: f64,
-    /// `"With Hex"`: from the words landing to the reply sending.
+    /// `"With ArgenHex"`: from the words landing to the reply sending.
     pub(crate) hex_send: f64,
-    /// `"With Hex"`: from the send to a first reply that types first.
+    /// `"With ArgenHex"`: from the send to a first reply that types first.
     pub(crate) hex_reply: f64,
 }
 
@@ -759,7 +759,7 @@ impl Scene {
         &self.strokes
     }
 
-    /// The whole scene, from start to the cut to `"With Hex"`.
+    /// The whole scene, from start to the cut to `"With ArgenHex"`.
     pub(crate) fn duration(&self) -> f64 {
         self.end
     }
@@ -1059,7 +1059,7 @@ impl Scene {
     }
 }
 
-/// How long `"Without Hex"` may run, and how many tapbacks a line holds.
+/// How long `"Without ArgenHex"` may run, and how many tapbacks a line holds.
 #[cfg(test)]
 pub(crate) const LENGTH: std::ops::RangeInclusive<f64> = 26.0..=36.0;
 #[cfg(test)]
@@ -1073,7 +1073,7 @@ pub(crate) fn check(t: &Timing, script: &'static Script<'static>) -> Vec<String>
     let mut problems = Vec::new();
     if !LENGTH.contains(&scene.duration()) {
         problems.push(format!(
-            "\"Without Hex\" runs {:.1} s; keep it between {} and {} s",
+            "\"Without ArgenHex\" runs {:.1} s; keep it between {} and {} s",
             scene.duration(),
             LENGTH.start(),
             LENGTH.end()
@@ -1215,7 +1215,7 @@ mod tests {
         for (name, src) in scene_script::SCENES {
             let problems = validate(src);
             // `default.scene`, C and C-plus keep v3's approved 22-second
-            // "Without Hex".
+            // "Without ArgenHex".
             let problems: Vec<_> = problems
                 .into_iter()
                 .filter(|p| {
@@ -1298,7 +1298,7 @@ mod tests {
             "{}",
             scene.typing_secs()
         );
-        // The approved 22-second "Without Hex" still gives every beat its
+        // The approved 22-second "Without ArgenHex" still gives every beat its
         // time to land.
         assert!(
             (21.5..=22.5).contains(&scene.duration()),
@@ -1353,7 +1353,7 @@ mod tests {
     #[test]
     fn tapbacks_land_on_lines_already_there() {
         // The shipping scene taps only in its payoff, so this one taps a line
-        // in "Without Hex".
+        // in "Without ArgenHex".
         let src = "title Room\nboss Jay coral\nJay: so?\nstart\ntype ok\nsend\ntap haha 0.15 haha 0.3\nwait 0.3\nJay: STOP [0.5]\nend removed\nwith\nhex Yes, on my way.\nscore {hex}\ntyped {secs}\n";
         let script: &'static Script = Box::leak(Box::new(scene_script::parse(src).unwrap()));
         let scene = Scene::play(&Timing::default(), script);

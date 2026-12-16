@@ -1,4 +1,4 @@
-//! `"Hex is ready"`'s Launch at login ask: one button that turns the real
+//! `"ArgenHex is ready"`'s Launch at login ask: one button that turns the real
 //! login item on (`SMAppService` on macOS) and pops into a check, with a
 //! line that changes its tune once it is on.
 
@@ -151,7 +151,7 @@ fn burst(p: Paint, ask: &LoginAsk, now: f64, reduced: bool) -> Option<El> {
     )
 }
 
-/// The page's launch-at-login ask: `"Open Hex when your Mac starts?"`, or
+/// The page's launch-at-login ask: `"Open ArgenHex when your Mac starts?"`, or
 /// the computer's own words where Hex lives in a tray or an app launcher,
 /// with a button and a line under it. The button is the page's main action
 /// only when it is `alone`: beside Start using Hex it is a neutral one.

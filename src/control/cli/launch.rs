@@ -14,8 +14,8 @@ fn observed_start(
     use crate::local_api::Discovered;
     match found {
         Ok(Discovered::Absent) => None,
-        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started Hex")),
-        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("Hex is already running")),
+        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started ArgenHex")),
+        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("ArgenHex is already running")),
         Err(error) => Some(ControlReply::error("failed", error.to_string())),
     }
 }
@@ -27,7 +27,8 @@ const START_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// What `hex start` says when Hex runs but hasn't answered yet.
 #[cfg(not(target_os = "macos"))]
-const STILL_STARTING: &str = "Started Hex; it isn't answering yet (it may be loading its model)";
+const STILL_STARTING: &str =
+    "Started ArgenHex; it isn't answering yet (it may be loading its model)";
 
 /// `hex start` on macOS: `open`s the Hex.app this `hex` belongs to, then
 /// waits until it answers.
@@ -63,7 +64,7 @@ pub(super) fn start(output: Output) -> u8 {
         std::thread::sleep(Duration::from_millis(200));
     }
     print(
-        ControlReply::done("Opened Hex; it isn't answering yet (setup may be waiting)"),
+        ControlReply::done("Opened ArgenHex; it isn't answering yet (setup may be waiting)"),
         output,
     )
 }
@@ -84,7 +85,7 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
 
     #[cfg(target_os = "linux")]
     if crate::linux::service::supervised() {
-        return ControlReply::done("Restarting Hex");
+        return ControlReply::done("Restarting ArgenHex");
     }
     // The watch was taken while the old Hex still ran, before it got the
     // quit, so it can only be about that process. The local API was the wrong
@@ -105,7 +106,7 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
     if !gone {
         return ControlReply::error(
             "failed",
-            "Hex is still finishing its work; run `hex start` once it quits",
+            "ArgenHex is still finishing its work; run `hex start` once it quits",
         );
     }
     start_reply()
@@ -151,7 +152,7 @@ fn start_reply() -> ControlReply {
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
-            return ControlReply::error("failed", format!("couldn't start Hex: {error}"));
+            return ControlReply::error("failed", format!("couldn't start ArgenHex: {error}"));
         }
     };
     let started = Instant::now();
@@ -192,13 +193,13 @@ fn start_reply() -> ControlReply {
         // instance; a failed one never became Hex at all.
         Some(status) if status.success() => ControlReply::error(
             "failed",
-            "Hex started and exited right away; another Hex is probably still shutting \
+            "ArgenHex started and exited right away; another ArgenHex is probably still shutting \
              down, so run `hex start` again",
         ),
         Some(status) => ControlReply::error(
             "failed",
             format!(
-                "Hex exited right away ({status}); see process.log, then run `hex start` again"
+                "ArgenHex exited right away ({status}); see process.log, then run `hex start` again"
             ),
         ),
         None => ControlReply::done(STILL_STARTING),
@@ -351,8 +352,8 @@ mod discovery_tests {
     fn start_only_launches_for_absent_discovery() {
         assert!(observed_start(Ok(Discovered::Absent), false).is_none());
         for reason in [
-            "the running Hex speaks another local API version; update Hex or quit it",
-            "the running Hex's local API token is malformed; restart Hex",
+            "the running ArgenHex speaks another local API version; update ArgenHex or quit it",
+            "the running ArgenHex's local API token is malformed; restart ArgenHex",
             "couldn't read discovery file",
         ] {
             for launched in [false, true] {

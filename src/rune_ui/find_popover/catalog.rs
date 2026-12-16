@@ -238,7 +238,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             Some(tr("Without processing")),
             tr_both("Dictate without processing"),
         )
-        .about(tr("Pastes your words as Hex heard them"))
+        .about(tr("Pastes your words as ArgenHex heard them"))
         .keywords("raw plain verbatim hotkey keybind skip");
     }
     c.add(g, "transcription-language", None, tr_both("Language"))
@@ -303,7 +303,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             audio,
             tr_both("Screen & System Audio Recording"),
         )
-        .about(tr("Lets Hex hear whether a tab is playing"))
+        .about(tr("Lets ArgenHex hear whether a tab is playing"))
         .keywords("permission browser tab pause media system audio");
     }
     let dictation = Some(tr("Dictation"));
@@ -326,13 +326,13 @@ fn general(ui: &Ui, c: &mut Catalog) {
             tr_both("Words on screen"),
         )
         .about(tr(
-            "Names in the window you're dictating into help Hex spell them. Never saved",
+            "Names in the window you're dictating into help ArgenHex spell them. Never saved",
         ))
         .keywords("context names spelling window screen vocabulary");
     }
     if caps.learn_from_corrections {
         c.add(g, "learn-from-corrections", dictation, tr_both("Learn from corrections"))
-            .about(tr("When you fix a name in text Hex just pasted, Hex adds the corrected spelling to Vocabulary"))
+            .about(tr("When you fix a name in text ArgenHex just pasted, ArgenHex adds the corrected spelling to Vocabulary"))
             .keywords("fix spelling vocabulary auto learn");
     }
     #[cfg(any(target_os = "windows", target_os = "linux"))]
@@ -374,7 +374,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             g,
             "enable-on-launch",
             application,
-            tr_both("Start listening when Hex opens"),
+            tr_both("Start listening when ArgenHex opens"),
         )
         .about(tr("Enable on launch"))
         .keywords("startup launch listen enable");
@@ -393,7 +393,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             .keywords("dock menu bar app icon hide");
     }
     c.add(g, "sound-set", application, tr_both("Sounds"))
-        .about(tr("Preview the tones Hex plays when you dictate."))
+        .about(tr("Preview the tones ArgenHex plays when you dictate."))
         .keywords("sound volume tones beeps audio feedback chime");
     c.add(
         g,
@@ -725,7 +725,7 @@ fn annotate(ui: &Ui, c: &mut Catalog) {
             a,
             "capture-show-in-recordings",
             recording,
-            tr_both("Show Hex in screen recordings"),
+            tr_both("Show ArgenHex in screen recordings"),
         )
         .about(tr("Include the capsule, ink, and HUD"))
         .keywords("screen recording capsule ink hud visible");

@@ -54,13 +54,13 @@ Compilar un build local sin cuenta de desarrollador (ad-hoc, updates off):
 ```bash
 HEX_RELEASE_UNSIGNED=1 HEX_LOCAL_BUILD=1 \
   HEX_DISABLE_FOUNDATION_MODELS=1 \
-  HEX_APP_ICON_RESOURCES=/Applications/Hex.app/Contents/Resources \
   sh scripts/build-app.sh
 ```
 
-`HEX_APP_ICON_RESOURCES` es un fallback para máquinas con Command Line Tools sin
-`actool`: copia `AppIcon.icns` y `Assets.car` ya compilados. Con Xcode completo el
-script compila `app/AppIcon.icon` como siempre.
+El script genera `AppIcon.icns` a partir de `app/AppIcon.icon/Assets/Image.png`,
+que sale de `assets/icons/argenhex.svg`: los hexágonos de Hex en blanco con
+chambergo y poncho celeste y blanco sobre fondo azul. Los íconos de la barra de
+menú salen de `assets/icons/argenhex-menubar.svg`. No requiere `actool`.
 
 El fork incluye dos ajustes de `build.rs` para compilar con Command Line Tools
 sin Xcode completo:

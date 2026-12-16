@@ -302,7 +302,7 @@ fn settings_of_a_feature_that_is_off_lead_to_turning_it_on() {
 
 /// Typing in a Labs text field that is still waiting to be saved.
 fn make_draft(ui: &mut Ui) {
-    ui.lab_store.signature = TextEdit::new("Sent with Hex".to_owned());
+    ui.lab_store.signature = TextEdit::new("Sent with ArgenHex".to_owned());
     ui.lab_store.signature_synced = true;
     assert!(ui.drafted() != ui.settings);
 }

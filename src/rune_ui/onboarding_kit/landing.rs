@@ -1,4 +1,4 @@
-//! Shared typography, motion transitions, and the `"Hex is ready"` finale.
+//! Shared typography, motion transitions, and the `"ArgenHex is ready"` finale.
 
 use rune::{El, Spring, SpringPair, TextStyle, Transition, col, el, row, text};
 use rune_kit::{Button, ButtonVariant};
@@ -144,7 +144,7 @@ pub(crate) fn keys(p: Paint, key: &str, caps: &[String], down: bool) -> El {
     )
 }
 
-/// Where Hex lives once onboarding closes, under `"Hex is ready"`.
+/// Where Hex lives once onboarding closes, under `"ArgenHex is ready"`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Home {
     MenuBar,
@@ -165,16 +165,16 @@ impl Home {
     /// the computer's elsewhere.
     pub(super) fn ask_question(self) -> &'static str {
         match self {
-            Self::MenuBar => tr("Open Hex when your Mac starts?"),
-            Self::Tray | Self::Launcher => tr("Open Hex when your computer starts?"),
+            Self::MenuBar => tr("Open ArgenHex when your Mac starts?"),
+            Self::Tray | Self::Launcher => tr("Open ArgenHex when your computer starts?"),
         }
     }
 
     /// The ask once the login item is on.
     pub(super) fn ask_started(self) -> &'static str {
         match self {
-            Self::MenuBar => tr("Hex opens when your Mac starts."),
-            Self::Tray | Self::Launcher => tr("Hex opens when your computer starts."),
+            Self::MenuBar => tr("ArgenHex opens when your Mac starts."),
+            Self::Tray | Self::Launcher => tr("ArgenHex opens when your computer starts."),
         }
     }
 
@@ -220,7 +220,7 @@ impl Home {
     }
 }
 
-/// Final `"Hex is ready"` landing: the Hex logo builds outside in (its
+/// Final `"ArgenHex is ready"` landing: the Hex logo builds outside in (its
 /// outline arriving from the top pill when `matched`), followed by
 /// staggered copy and where Hex lives. `age`: seconds since the page
 /// appeared; `toggle`: the shortcut taps to start rather than holds.
@@ -252,7 +252,7 @@ pub(crate) fn ready(
                     .gap(10.0)
                     .items_center()
                     .child(
-                        text(tr("Hex is ready"))
+                        text(tr("ArgenHex is ready"))
                             .key("title")
                             .font(title_font(p))
                             .color(p.text()),

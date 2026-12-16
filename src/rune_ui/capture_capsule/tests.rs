@@ -207,7 +207,7 @@ fn stills() -> Vec<(&'static str, Pres)> {
             let mut beats = vec![In(Input::RuleMatch(Some(
                 crate::capture_host::RuleMatch::App {
                     bundle_id: "anomaly.hex".into(),
-                    name: "Hex".into(),
+                    name: "ArgenHex".into(),
                 },
             )))];
             beats.extend(routed(Route::Rule {

@@ -1460,7 +1460,7 @@ fn recording_fixture(ui: &mut Ui, caps: platform::Capabilities) {
     ui.settings.screenshots.record_hotkey = None;
     ui.settings.screenshots.folder = Some(
         if caps.os == platform::Os::Windows {
-            r"C:\Videos\Hex"
+            r"C:\Videos\ArgenHex"
         } else {
             "/home/demo/Videos/Hex"
         }

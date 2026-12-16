@@ -86,10 +86,10 @@ pub enum OnboardingTone {
     PermissionTick,
     /// `"Almost ready"` appearing while finishing a slow model download.
     AlmostReady,
-    /// One of the Hex logo's three hexagons landing on `"Hex is ready"`,
+    /// One of the Hex logo's three hexagons landing on `"ArgenHex is ready"`,
     /// outside in (`0..3`), rising to resolve on the last.
     Build(u8),
-    /// A message arriving in the `"Without Hex"` conversation.
+    /// A message arriving in the `"Without ArgenHex"` conversation.
     Incoming,
     /// A reply leaving the field.
     Sent,
@@ -107,11 +107,11 @@ pub enum OnboardingTone {
     SlowDown,
     /// A comic title slamming onto the stage: a heavy bass hit.
     Slam,
-    /// Confetti bursting over `"With Hex"`: a popper and falling paper.
+    /// Confetti bursting over `"With ArgenHex"`: a popper and falling paper.
     Confetti,
-    /// Fireworks over `"With Hex"`: a whistle, a boom, and crackle.
+    /// Fireworks over `"With ArgenHex"`: a whistle, a boom, and crackle.
     Fireworks,
-    /// The triumphant sting as `"With Hex"` peaks: one of the candidates
+    /// The triumphant sting as `"With ArgenHex"` peaks: one of the candidates
     /// (`0..TRIUMPHS`) still being chosen between.
     Triumph(u8),
     /// A word shooting out of the HUD, one of three (`0..3`) so a burst
@@ -119,7 +119,7 @@ pub enum OnboardingTone {
     Word(u8),
     /// A card struck by lightning and dissolving.
     Burn,
-    /// `"Voice-first mode"` called as `"With Hex"` takes over: a rising
+    /// `"Voice-first mode"` called as `"With ArgenHex"` takes over: a rising
     /// whoosh into a bright chord.
     ModeVoice,
 }

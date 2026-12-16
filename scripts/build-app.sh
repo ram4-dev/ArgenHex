@@ -32,8 +32,6 @@ fi
 # Scrawl's `scrawl-helper` beside `hex`, where the engine looks for it.
 # crates/capture/build.rs compiles the helper from crates/capture/helper into
 # target/release.
-icon_output="$root/target/AppIcon.assets"
-icon_info="$root/target/AppIcon-info.plist"
 version=$(hex_version "$root")
 build_number=$(hex_build_number "$version")
 bundle_name="$app_name.app"
@@ -93,23 +91,17 @@ url_scheme=argenhex
 /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 $url_scheme" "$bundle/Contents/Info.plist"
 # The helper mirrors a cabled iPhone as a camera; macOS asks on ArgenHex's behalf.
 plutil -replace NSCameraUsageDescription -string "ArgenHex mirrors and records a cabled iPhone's screen for a capture." "$bundle/Contents/Info.plist"
-if [ -n "${HEX_APP_ICON_RESOURCES:-}" ]; then
-  cp "$HEX_APP_ICON_RESOURCES/AppIcon.icns" "$HEX_APP_ICON_RESOURCES/Assets.car" "$bundle/Contents/Resources/"
-else
-  rm -rf "$icon_output"
-  mkdir -p "$icon_output"
-  xcrun actool "$root/app/AppIcon.icon" \
-    --compile "$icon_output" \
-    --platform macosx \
-    --minimum-deployment-target 15.0 \
-    --app-icon AppIcon \
-    --standalone-icon-behavior all \
-    --output-partial-info-plist "$icon_info" \
-    --output-format human-readable-text \
-    --warnings \
-    --notices >&2
-  cp "$icon_output/AppIcon.icns" "$icon_output/Assets.car" "$bundle/Contents/Resources/"
-fi
+iconset=$(mktemp -d "${TMPDIR:-/tmp}/argenhex-icon.XXXXXX")
+trap 'rm -rf "$iconset"' EXIT
+mkdir "$iconset/AppIcon.iconset"
+source="$root/app/AppIcon.icon/Assets/Image.png"
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" "$source" --out "$iconset/AppIcon.iconset/icon_${size}x${size}.png" >/dev/null
+  doubled=$((size * 2))
+  sips -z "$doubled" "$doubled" "$source" --out "$iconset/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$iconset/AppIcon.iconset" -o "$bundle/Contents/Resources/AppIcon.icns"
+plutil -remove CFBundleIconName "$bundle/Contents/Info.plist"
 
 sign "$bundle/Contents/Library/HexMicrophone.driver"
 # Hex runs it only to decode the capture's movie, which needs no

@@ -126,12 +126,12 @@ impl SfxTrack {
             .sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     }
 
-    /// Initial `"Setting up Hex"` hexagon bloom.
+    /// Initial `"Setting up ArgenHex"` hexagon bloom.
     pub(crate) fn on_download_start(&mut self, now: f64) {
         self.push(now + 0.08, Tone::Onboarding(OnboardingTone::Hexagon));
     }
 
-    /// `"Without Hex"` waiting to start: the hexagon settles into the top
+    /// `"Without ArgenHex"` waiting to start: the hexagon settles into the top
     /// pill.
     pub(crate) fn on_parked(&mut self, now: f64, had_model: bool) {
         if !had_model {
@@ -154,7 +154,7 @@ impl SfxTrack {
         self.push(now, Tone::Onboarding(OnboardingTone::ShortcutDown));
     }
 
-    /// The conversation on screen already, `"Without Hex"` from `from`:
+    /// The conversation on screen already, `"Without ArgenHex"` from `from`:
     /// the lines from before it land in it, each with its sound, in place
     /// of the row's dings.
     pub(crate) fn on_arrivals(&mut self, from: f64, scene: &typing::Scene) {
@@ -168,7 +168,7 @@ impl SfxTrack {
         }
     }
 
-    /// `"Without Hex"` from `from`: every keystroke, harder as panic builds
+    /// `"Without ArgenHex"` from `from`: every keystroke, harder as panic builds
     /// (a space-bar thud under the tap), a soft send, Jay's messages, a
     /// deadpan tick on `"Read"`, and the selected set's error on removal.
     /// The keys are always the mechanical clack (`scripts/sounds/comedy.py`),
@@ -271,7 +271,7 @@ impl SfxTrack {
         }
     }
 
-    /// The story winding back into `"With Hex"`, and `"Voice-first mode"`
+    /// The story winding back into `"With ArgenHex"`, and `"Voice-first mode"`
     /// called.
     pub(crate) fn on_rewind(&mut self, now: f64) {
         self.push(now, Tone::Onboarding(OnboardingTone::Rewind));
@@ -281,7 +281,7 @@ impl SfxTrack {
         );
     }
 
-    /// `"With Hex"`'s payoff from the shortcut at `from`: the answer
+    /// `"With ArgenHex"`'s payoff from the shortcut at `from`: the answer
     /// sending, each tapback and reply, and a triumphant sting under the
     /// first celebration, each with its own sound.
     pub(crate) fn on_hex_reply(&mut self, from: f64, beats: &triumph::HexBeats) {
@@ -321,7 +321,7 @@ impl SfxTrack {
         }
     }
 
-    /// `"With Hex"` or scripted `"Your turn"` dictation: physical shortcut
+    /// `"With ArgenHex"` or scripted `"Your turn"` dictation: physical shortcut
     /// down, real `DictationStart`, then shortcut up, `DictationStop`, and
     /// `DictationDone`.
     pub(crate) fn on_voice_take(&mut self, start: f64, take: &Take) {
@@ -402,7 +402,7 @@ impl SfxTrack {
         self.push(now, Tone::Onboarding(OnboardingTone::PermissionTick));
     }
 
-    /// `"With Hex"`'s score landing.
+    /// `"With ArgenHex"`'s score landing.
     pub(crate) fn on_score(&mut self, now: f64) {
         self.push(now + 0.05, Tone::Onboarding(OnboardingTone::AlmostReady));
     }
@@ -423,7 +423,7 @@ impl SfxTrack {
         }
     }
 
-    /// `"Hex is ready"` finale: one rising note as each of the logo's
+    /// `"ArgenHex is ready"` finale: one rising note as each of the logo's
     /// hexagons lands, resolving on the last; Reduced Motion shows the logo
     /// built, with only the last.
     pub(crate) fn on_ready(&mut self, now: f64, reduced: bool) {

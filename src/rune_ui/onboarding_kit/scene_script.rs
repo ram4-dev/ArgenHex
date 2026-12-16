@@ -1,5 +1,5 @@
 //! The plain-text scene files in `scenes/` (syntax in `scenes/README.md`):
-//! one `"Without Hex"` disaster and its `"With Hex"` triumph each, parsed
+//! one `"Without ArgenHex"` disaster and its `"With ArgenHex"` triumph each, parsed
 //! into a [`Script`] that [`typing::Scene`](super::typing::Scene) plays.
 //!
 //! [`parse`] reports every mistake with its line number. Renders pick a
@@ -40,7 +40,7 @@ const DEFAULT_COLOURS: [&str; 4] = ["cobalt", "lilac", "amber", "mint"];
 /// How many side characters a scene can have.
 const SIDES: usize = 3;
 
-/// The most lines `"Without Hex"`'s thread holds, and `"With Hex"`'s
+/// The most lines `"Without ArgenHex"`'s thread holds, and `"With ArgenHex"`'s
 /// payoff.
 pub(crate) const MAX_LINES: usize = 18;
 pub(crate) const MAX_CHEERS: usize = 8;
@@ -108,7 +108,7 @@ impl Ending {
     }
 }
 
-/// A celebration over the stage in `"With Hex"`.
+/// A celebration over the stage in `"With ArgenHex"`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Effect {
     Confetti,
@@ -118,7 +118,7 @@ pub(crate) enum Effect {
 /// Tapbacks, each at a time from now if the scene gives one.
 pub(crate) type Taps = Vec<(Glyph, Option<f64>)>;
 
-/// One step of `"Without Hex"`.
+/// One step of `"Without ArgenHex"`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Op<'a> {
     /// Someone's line. `hold`: how long the scene holds after it, else its
@@ -184,7 +184,7 @@ pub(crate) enum Op<'a> {
     },
 }
 
-/// One step of `"With Hex"`, after your spoken line.
+/// One step of `"With ArgenHex"`, after your spoken line.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Cheer<'a> {
     /// Tapbacks on your spoken line.
@@ -224,7 +224,7 @@ pub(crate) struct Script<'a> {
     pub(crate) people: Vec<Person<'a>>,
     /// The red status pill under the header.
     pub(crate) pill: Option<&'a str>,
-    /// The line under `"Without Hex"`.
+    /// The line under `"Without ArgenHex"`.
     pub(crate) lead: &'a str,
     pub(crate) ops: Vec<Op<'a>>,
     pub(crate) with: Triumph<'a>,
@@ -420,7 +420,7 @@ struct Parser<'a> {
     /// What's in the field, to check deletes, sends and autocorrect.
     draft: String,
     labels: Vec<&'a str>,
-    /// A sketch: `"Without Hex"` alone, which ends at `end`.
+    /// A sketch: `"Without ArgenHex"` alone, which ends at `end`.
     sketch: bool,
 }
 
@@ -499,7 +499,7 @@ impl Parser<'_> {
             };
             if line(op) && self.ops.iter().filter(|op| line(op)).count() == MAX_LINES + 1 {
                 return Err(format!(
-                    "too many lines: \"Without Hex\" holds {MAX_LINES}, counting yours and the ending"
+                    "too many lines: \"Without ArgenHex\" holds {MAX_LINES}, counting yours and the ending"
                 ));
             }
         }
@@ -511,7 +511,7 @@ impl Parser<'_> {
                 .count();
             if lines == MAX_CHEERS + 1 {
                 return Err(format!(
-                    "too many cheers: \"With Hex\" holds {MAX_CHEERS} lines"
+                    "too many cheers: \"With ArgenHex\" holds {MAX_CHEERS} lines"
                 ));
             }
         }

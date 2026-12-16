@@ -787,7 +787,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
         .gap(4.0)
         .child(
             text(tr(
-                "Names and words Hex should spell right. Phrases match only when said in full.",
+                "Names and words ArgenHex should spell right. Phrases match only when said in full.",
             ))
             .key("description")
             .font(p.description())
@@ -839,7 +839,7 @@ pub(super) fn fixture(ui: &mut Ui, filled: bool) {
         for (term, sounds_like) in [
             ("Claude", "clawed"),
             ("OpenCode", "open code"),
-            ("Hex", ""),
+            ("ArgenHex", ""),
             ("Rune", ""),
             ("cappuccino", "capuchin, cap a chino"),
             ("Scrawl", ""),

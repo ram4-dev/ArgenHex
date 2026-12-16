@@ -717,7 +717,9 @@ mod tests {
         };
         assert!(opens(&["hex"]));
         assert!(opens(&["/Applications/Hex.app/Contents/MacOS/hex"]));
-        assert!(opens(&["/Applications/ArgenHex.app/Contents/MacOS/argenhex"]));
+        assert!(opens(&[
+            "/Applications/ArgenHex.app/Contents/MacOS/argenhex"
+        ]));
         assert!(opens(&["hex", "app"]));
         assert!(opens(&["hex", "app", "--device", "MacBook Pro Microphone"]));
         assert!(!opens(&["hex", "app", "--", "--snap", "/tmp/a.png"]));

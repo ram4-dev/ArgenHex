@@ -532,9 +532,13 @@ pub(super) fn permission_control(
         PermissionControl::Restart => (
             None,
             12.0,
-            row_button(p, key, tr("Restart Hex"), kind, move |ui: &mut Ui, _| {
-                allow(ui)
-            }),
+            row_button(
+                p,
+                key,
+                tr("Restart ArgenHex"),
+                kind,
+                move |ui: &mut Ui, _| allow(ui),
+            ),
         ),
         PermissionControl::Allowed => (Some(check_mark(p)), 6.0, allowed_pill(p, key, kind)),
     };

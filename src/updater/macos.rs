@@ -152,7 +152,8 @@ pub fn discard(staged: &Staged) {
 }
 
 pub fn stage(archive: &Path, version: &str) -> Result<Staged> {
-    let installed = installed_bundle().ok_or_else(|| eyre!("Hex is not running from ArgenHex.app"))?;
+    let installed =
+        installed_bundle().ok_or_else(|| eyre!("ArgenHex is not running from ArgenHex.app"))?;
     let parent = installed
         .parent()
         .ok_or_else(|| eyre!("ArgenHex.app has no parent folder"))?;

@@ -86,7 +86,7 @@ pub(in crate::rune_ui) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
         col()
             .key("agent-skills")
             .gap(METRICS.label_gap)
-            .child(p.section_label(tr("Hex skill")).mx(METRICS.row_px))
+            .child(p.section_label(tr("ArgenHex skill")).mx(METRICS.row_px))
             .child(card(p, "card", skills)),
     );
     body.push(card(p, "agent-mcp-card", vec![mcp_row(state, p)]));

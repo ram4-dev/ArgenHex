@@ -807,14 +807,14 @@ impl MeetingCapsules {
         };
         let panel = overlay(
             app,
-            "Hex meeting",
+            "ArgenHex meeting",
             (MEETING_PANEL_WIDTH, MEETING_PANEL_HEIGHT),
             false,
         );
         let pill = Pill {
             handle: overlay(
                 app,
-                "Hex meeting recording",
+                "ArgenHex meeting recording",
                 recording_window_size(None, None),
                 true,
             ),
@@ -1300,7 +1300,7 @@ fn reminder(
         return (
             p.accent(),
             meeting.display_title(),
-            tr_fill("{} · Hex records automatically", &when),
+            tr_fill("{} · ArgenHex records automatically", &when),
             actions,
         );
     }
@@ -1830,7 +1830,9 @@ mod tests {
     #[test]
     fn an_always_record_reminder_says_so_and_never_offers_record() {
         let (mut rt, commands, _) = runtime(reminder(true, true), false, true, REMINDER);
-        assert!(texts(&rt).contains(&"Starts in 1 min · Hex records automatically".to_string()));
+        assert!(
+            texts(&rt).contains(&"Starts in 1 min · ArgenHex records automatically".to_string())
+        );
         assert!(rt.find("record").is_none());
         assert!(rt.find("join-record").is_none());
         tap(&mut rt, "join");
@@ -2536,7 +2538,7 @@ mod tests {
     fn the_agent_prompt_names_real_commands() {
         assert_eq!(
             agent_prompt("hex", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
-            "Use my Hex meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
+            "Use my ArgenHex meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
              Read the transcript so far:\n  hex meetings show 2026-11-10-1430 --md\n\n\
              Catch up on what was said since this prompt (the first turn may repeat):\n  \
              hex meetings show 2026-11-10-1430 --from 04:18 --md\n\n\
@@ -2545,7 +2547,7 @@ mod tests {
              hex meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
         );
         let finished = agent_prompt("hex", "m", "Design sync", None);
-        assert!(finished.starts_with("Use my Hex meeting \"Design sync\" as context.\n\n"));
+        assert!(finished.starts_with("Use my ArgenHex meeting \"Design sync\" as context.\n\n"));
         assert!(finished.contains("  hex meetings show m --md\n"));
         assert!(finished.contains("  hex meetings search --meeting m \"<words>\"\n"));
         assert!(!finished.contains("--from 0"));
@@ -2571,12 +2573,12 @@ mod tests {
             r"C:\Users\alex\AppData\Roaming\hex\hex.exe"
         );
         assert_eq!(
-            command_for_path(r"C:\Program Files\Hex\hex.exe", true),
-            r"& 'C:\Program Files\Hex\hex.exe'"
+            command_for_path(r"C:\Program Files\ArgenHex\hex.exe", true),
+            r"& 'C:\Program Files\ArgenHex\hex.exe'"
         );
         assert_eq!(
-            command_for_path(r"C:\Users\O'Brien\Hex\hex.exe", true),
-            r"& 'C:\Users\O''Brien\Hex\hex.exe'"
+            command_for_path(r"C:\Users\O'Brien\ArgenHex\hex.exe", true),
+            r"& 'C:\Users\O''Brien\ArgenHex\hex.exe'"
         );
     }
 
@@ -2616,7 +2618,7 @@ mod tests {
 
         // Without the lab, Keep recording sends nothing.
         let (mut rt, commands, _) = runtime(call_ended(), false, true, CALL_ENDED);
-        assert!(texts(&rt).contains(&"Hex is still recording.".to_string()));
+        assert!(texts(&rt).contains(&"ArgenHex is still recording.".to_string()));
         let kept = Arc::new(AtomicU64::new(0));
         let counted = kept.clone();
         rt.state.keep_recording = Some(Arc::new(move || {
