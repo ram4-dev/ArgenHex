@@ -279,9 +279,9 @@ fn open_arguments(
         None => arguments.extend([
             "-b".into(),
             if test_build {
-                "anomaly.hex.test"
+                "com.argenhex.app.test"
             } else {
-                "anomaly.hex"
+                "com.argenhex.app"
             }
             .into(),
         ]),
@@ -333,11 +333,11 @@ mod tests {
         );
         assert_eq!(
             strings(open_arguments(None, false, vars())),
-            [&env[..], &["-b", "anomaly.hex"]].concat()
+            [&env[..], &["-b", "com.argenhex.app"]].concat()
         );
         assert_eq!(
             strings(open_arguments(None, true, [])),
-            ["-b", "anomaly.hex.test"]
+            ["-b", "com.argenhex.app.test"]
         );
     }
 }

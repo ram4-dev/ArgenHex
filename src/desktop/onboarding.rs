@@ -653,12 +653,14 @@ fn grantable(state: PermissionState) -> bool {
     )
 }
 
-/// Bundle identifiers of older macOS Hex releases (2.3.1 and the Swift app)
-/// whose stale TCC rows can shadow or confuse grants for `anomaly.hex`.
-pub const LEGACY_MAC_BUNDLE_IDS: [&str; 3] = [
+/// Bundle identifiers of older macOS releases whose stale TCC rows can
+/// shadow or confuse grants for `com.argenhex.app`.
+pub const LEGACY_MAC_BUNDLE_IDS: [&str; 5] = [
     "com.kitlangton.hex2",
     "com.kitlangton.Hex",
     "com.kitlangton.Hex.debug",
+    "anomaly.hex",
+    "anomaly.hex.test",
 ];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -713,9 +715,9 @@ pub fn classify_tccutil_reset(code: Option<i32>, stderr: &str) -> TccResetOutcom
 /// unavailable (such as a loose binary).
 pub fn default_mac_bundle_id(test_build: Option<&str>) -> &'static str {
     if test_build == Some("1") {
-        "anomaly.hex.test"
+        "com.argenhex.app.test"
     } else {
-        "anomaly.hex"
+        "com.argenhex.app"
     }
 }
 
@@ -2539,12 +2541,14 @@ mod tests {
             [
                 "com.kitlangton.hex2",
                 "com.kitlangton.Hex",
-                "com.kitlangton.Hex.debug"
+                "com.kitlangton.Hex.debug",
+                "anomaly.hex",
+                "anomaly.hex.test"
             ]
         );
-        assert_eq!(default_mac_bundle_id(None), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("0")), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("1")), "anomaly.hex.test");
+        assert_eq!(default_mac_bundle_id(None), "com.argenhex.app");
+        assert_eq!(default_mac_bundle_id(Some("0")), "com.argenhex.app");
+        assert_eq!(default_mac_bundle_id(Some("1")), "com.argenhex.app.test");
 
         assert_eq!(
             own_tcc_services(PermissionKind::Accessibility),

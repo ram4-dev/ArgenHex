@@ -501,7 +501,9 @@ pub(crate) mod cli {
     }
 
     fn is_bundle_hex(target: &Path) -> bool {
-        target.file_name().is_some_and(|name| name == "hex")
+        target
+            .file_name()
+            .is_some_and(|name| name == "hex" || name == "argenhex")
             && target
                 .parent()
                 .and_then(Path::file_name)
