@@ -6,7 +6,7 @@ use std::path::PathBuf;
 #[cfg(target_os = "macos")]
 #[derive(Parser)]
 #[command(
-    name = "hex",
+    name = "argenhex",
     version = crate::VERSION,
     long_version = option_env!("HEX_LOCAL_LONG_VERSION"),
     about = "Local, observable voice control",
@@ -14,7 +14,7 @@ use std::path::PathBuf;
         Control commands (status, dictation, meetings record, settings, model, window, …) drive \
         the one running Hex over its owner-only local API and never launch it, except `start` \
         and `restart`. Every one takes --json for a versioned reply (docs/cli.md). Exit codes: \
-        0 done or nothing to change, 1 refused or failed, 2 usage, 3 Hex isn't running.",
+        0 done or nothing to change, 1 refused or failed, 2 usage, 3 ArgenHex isn't running.",
     after_help = "Run `hex <command> --help` for details, or `hex settings list` for every setting."
 )]
 pub(super) struct Cli {
