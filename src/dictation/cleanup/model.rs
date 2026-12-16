@@ -382,4 +382,45 @@ mod tests {
             "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip"
         );
     }
+
+    #[test]
+    fn spanish_folder_installs_from_a_direct_url_artifact() {
+        let zip = archive(&[
+            file(
+                "cleanup-es/runtime.json",
+                br#"{"schema_version":4,"max_seq_len":512,"labels":["KEEP","FILLER","RESTART","CUE"]}"#,
+            ),
+            file("cleanup-es/tokenizer.json", b"{}"),
+            file(
+                "cleanup-es/CleanupTaggerES.mlpackage/Manifest.json",
+                b"{}",
+            ),
+        ]);
+        let digest: String = Sha256::digest(&zip)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        let artifact = Artifact {
+            tag: "argenhex-cleanup-es",
+            asset: "argenhex-cleanup-es-macos.zip",
+            bytes: zip.len() as u64,
+            sha256: Box::leak(digest.into_boxed_str()),
+            root: "cleanup-es",
+            name: "ArgenHex-Cleanup-ES-macos",
+            direct_url: Some(
+                "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip",
+            ),
+        };
+        let scratch = Scratch::new("es-install");
+        let folder = install_folder(
+            &artifact,
+            &scratch.0,
+            super::super::v2::is_es_installed,
+            |partial| Ok(fs::write(partial, &zip)?),
+        )
+        .unwrap();
+        assert_eq!(folder, scratch.0.join("cleanup-es"));
+        assert!(super::super::v2::is_es_installed(&folder));
+        assert!(pin_matches(&folder, &artifact));
+    }
 }
