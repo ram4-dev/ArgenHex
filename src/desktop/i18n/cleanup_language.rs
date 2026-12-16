@@ -1,6 +1,6 @@
 //! Output › Cleanup's notes when Clean up what I say can't run: a model on
 //! Auto that doesn't report the language it heard, or a language other than
-//! English.
+//! English or Spanish.
 //!
 //! Not yet reviewed by native speakers, like their neighbouring tables.
 

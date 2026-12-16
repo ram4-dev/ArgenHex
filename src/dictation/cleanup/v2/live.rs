@@ -4,6 +4,7 @@ use std::{path::Path, sync::Arc};
 use super::super::guard::ProtectedTerms;
 #[cfg(not(test))]
 use super::super::{stage::Skip, tagger};
+use super::es::{self, tokutil};
 use super::{atoms::Atoms, pipeline, post, runtime, v3};
 #[cfg(not(test))]
 use crate::app_settings::DictationStyle;
@@ -16,6 +17,9 @@ pub(super) enum Scored {
         logits: Vec<v3::Logits>,
         config: Arc<v3::config::Config>,
         asr: v3::config::Asr,
+    },
+    Es {
+        labels: Vec<tokutil::Label>,
     },
 }
 
@@ -39,6 +43,15 @@ impl Scored {
                 let actions = states.into_iter().map(v3::action).collect();
                 Ok((compounds.join(&rendered), actions, restored))
             }
+            Self::Es { labels } => {
+                let tokens = tokutil::tokenize(text);
+                if tokens.len() != labels.len() {
+                    return Err(
+                        "the cleanup ES model answered fewer tokens than it was given".into(),
+                    );
+                }
+                Ok(es::apply(&tokens, labels))
+            }
         }
     }
 }
@@ -52,6 +65,7 @@ pub(super) fn schema(json: Option<&str>) -> Result<u64, String> {
         None if value.is_object() => Ok(2),
         Some(v) if v.as_u64() == Some(2) => Ok(2),
         Some(v) if v.as_u64() == Some(3) => Ok(3),
+        Some(v) if v.as_u64() == Some(4) => Ok(4),
         _ => Err("unsupported cleanup schema".into()),
     }
 }
@@ -112,6 +126,9 @@ impl tagger::Runtime for Runtime {
         }
         match schema_at(&folder).map_err(Skip::Failed)? {
             3 => v3::runtime::Runtime::load(&folder).map(|model| Model::V3(Box::new(model))),
+            4 => Err(Skip::Failed(
+                "the cleanup model folder holds the Spanish tagger, not the English one".into(),
+            )),
             _ => Platform.load().map(|model| Model::V2(Box::new(model))),
         }
     }
@@ -154,8 +171,9 @@ mod tests {
         assert_eq!(schema(Some("{}")).unwrap(), 2);
         assert_eq!(schema(Some(r#"{"schema_version":2}"#)).unwrap(), 2);
         assert_eq!(schema(Some(r#"{"schema_version":3}"#)).unwrap(), 3);
+        assert_eq!(schema(Some(r#"{"schema_version":4}"#)).unwrap(), 4);
         for json in [
-            r#"{"schema_version":4}"#,
+            r#"{"schema_version":5}"#,
             r#"{"schema_version":"3"}"#,
             "null",
             "{",

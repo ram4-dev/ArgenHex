@@ -48,7 +48,7 @@ fn speech_choices(
     )
 }
 
-/// Whether any language the cleanup tagger reads is English.
+/// Whether any language the cleanup tagger reads is English or Spanish.
 fn any_english_configured(settings: &AppSettings) -> bool {
     speech_choices(settings).any(|(_, language)| crate::dictation::cleanup::applies_to(language))
 }
@@ -151,17 +151,19 @@ mod tests {
             settings.transcription.model = model;
             assert!(!clean_up_may_run(&settings), "{model:?}");
         }
-        // A fixed language other than English never prepares it, whatever
-        // the model; English always does.
+        // A fixed language other than English or Spanish never prepares it,
+        // whatever the model; English and Spanish always do.
         settings.transcription = TranscriptionSelection {
             model: TranscriptionModelId::WhisperLargeV3Turbo,
-            language: "es".into(),
+            language: "de".into(),
         };
         assert!(!clean_up_may_run(&settings));
+        settings.transcription.language = "es".into();
+        assert!(clean_up_may_run(&settings));
         settings.transcription.language = "en".into();
         assert!(clean_up_may_run(&settings));
         // A mode on Auto with a reporting model prepares it too.
-        settings.transcription.language = "es".into();
+        settings.transcription.language = "de".into();
         settings.dictation_processing.default_mode.speech =
             Some(crate::app_settings::KeyboardModelChoice {
                 model: TranscriptionModelId::Qwen3Asr06B,

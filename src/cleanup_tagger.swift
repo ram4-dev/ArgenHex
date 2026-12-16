@@ -252,6 +252,47 @@ public func hexCleanupTaggerV3Run(
     }
 }
 
+/// Spanish cleanup tagger: one four-class logits row per token id.
+@_cdecl("hex_cleanup_tagger_es_run")
+public func hexCleanupTaggerEsRun(
+    _ tagger: UnsafeMutableRawPointer?,
+    _ inputIDs: UnsafePointer<Int32>?,
+    _ length: Int32,
+    _ logits: UnsafeMutablePointer<Float>?,
+    _ errorOutput: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
+) -> Bool {
+    guard let tagger, let inputIDs, let logits, length > 0 else {
+        writeError(TaggerError("The cleanup model was given no words."), to: errorOutput)
+        return false
+    }
+    let model = Unmanaged<Tagger>.fromOpaque(tagger).takeUnretainedValue().model
+    let count = Int(length)
+    do {
+        let ids = try MLMultiArray(shape: [1, NSNumber(value: count)], dataType: .int32)
+        let mask = try MLMultiArray(shape: [1, NSNumber(value: count)], dataType: .int32)
+        ids.withUnsafeMutableBufferPointer(ofType: Int32.self) { buffer, strides in
+            for position in 0..<count {
+                buffer[position * strides[1]] = inputIDs[position]
+            }
+        }
+        mask.withUnsafeMutableBufferPointer(ofType: Int32.self) { buffer, strides in
+            for position in 0..<count {
+                buffer[position * strides[1]] = 1
+            }
+        }
+        let input = try MLDictionaryFeatureProvider(dictionary: [
+            "input_ids": MLFeatureValue(multiArray: ids),
+            "attention_mask": MLFeatureValue(multiArray: mask),
+        ])
+        let output = try model.prediction(from: input)
+        try copyHead(output, "logits", length: count, classes: 4, into: logits)
+        return true
+    } catch {
+        writeError(error, to: errorOutput)
+        return false
+    }
+}
+
 /// Frees a model `hex_cleanup_tagger_load` returned.
 @_cdecl("hex_cleanup_tagger_release")
 public func hexCleanupTaggerRelease(_ tagger: UnsafeMutableRawPointer?) {

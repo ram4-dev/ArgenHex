@@ -7,6 +7,7 @@ mod budget;
 mod clock;
 mod crf;
 mod decode;
+mod es;
 pub(crate) mod eval;
 mod itn;
 mod live;
@@ -37,6 +38,10 @@ pub(super) const PROFILE: &str = "Clean up what I say";
 #[cfg(not(test))]
 static TAGGER: super::tagger::Tagger<live::Runtime> = super::tagger::Tagger::new(live::Runtime);
 
+#[cfg(not(test))]
+static ES_TAGGER: super::tagger::Tagger<es::TaggerRuntime> =
+    super::tagger::Tagger::new(es::TaggerRuntime);
+
 /// Loads the model in the background (compiling it the first time on macOS,
 /// or optimizing the ONNX graph on Windows and Linux), so the next dictation
 /// finds it warm.
@@ -45,10 +50,18 @@ pub(super) fn warm() {
     TAGGER.warm();
 }
 
+#[cfg(not(test))]
+pub(super) fn warm_es() {
+    ES_TAGGER.warm();
+}
+
 /// Frees the loaded model.
 pub(super) fn release() {
     #[cfg(not(test))]
-    TAGGER.release();
+    {
+        TAGGER.release();
+        ES_TAGGER.release();
+    }
 }
 
 /// Whether the cleanup tagger model is already warm and loaded in memory.
@@ -63,8 +76,104 @@ pub(super) fn is_loaded() -> bool {
     }
 }
 
+/// Whether the Spanish cleanup tagger is already warm and loaded in memory.
+pub(super) fn is_es_loaded() -> bool {
+    #[cfg(not(test))]
+    {
+        ES_TAGGER.loaded()
+    }
+    #[cfg(test)]
+    {
+        false
+    }
+}
+
+/// A Spanish/Rioplatense dictation cleaned by the native mmBERT tagger and
+/// the Rust port of our cleanup rules.
+#[cfg(not(test))]
+pub(super) fn clean_spanish(
+    text: &str,
+    _model: Option<crate::transcription::models::TranscriptionModelId>,
+    _style: Option<DictationStyle>,
+    vocabulary: &[VocabularyEntry],
+    screen_terms: &[String],
+) -> (String, Option<ProcessingObservation>) {
+    let saved = vocabulary.iter().map(|entry| entry.term.as_str());
+    let screen = screen_terms.iter().map(String::as_str);
+    let protected = ProtectedTerms::new(saved.clone().chain(screen.clone()));
+    let compounds = post::CompoundVocabulary::with_screen(saved, screen);
+    let budget = Budget::for_text(text, ES_TAGGER.loaded());
+    clean_with_lines(text, &protected, &compounds, budget, |lines, deadline| {
+        ES_TAGGER
+            .score(
+                lines.into_iter().map(|text| es::Input { text }).collect(),
+                deadline,
+            )
+            .map(|outputs| {
+                outputs
+                    .into_iter()
+                    .map(|output| live::Scored::Es {
+                        labels: output.labels,
+                    })
+                    .collect()
+            })
+    })
+}
+
+#[cfg(test)]
+pub(super) fn clean_spanish(
+    text: &str,
+    _model: Option<crate::transcription::models::TranscriptionModelId>,
+    _style: Option<DictationStyle>,
+    vocabulary: &[VocabularyEntry],
+    screen_terms: &[String],
+) -> (String, Option<ProcessingObservation>) {
+    let Some(tagger) = tests::ES_STAND_IN.with(|tagger| tagger.borrow().clone()) else {
+        return (text.to_owned(), None);
+    };
+    let saved = vocabulary.iter().map(|entry| entry.term.as_str());
+    let screen = screen_terms.iter().map(String::as_str);
+    let protected = ProtectedTerms::new(saved.clone().chain(screen.clone()));
+    let compounds = post::CompoundVocabulary::with_screen(saved, screen);
+    clean_with_lines(
+        text,
+        &protected,
+        &compounds,
+        Budget::Warm(budget::WARM),
+        |lines, _| {
+            tagger.map(|delete| {
+                lines
+                    .iter()
+                    .map(|line| {
+                        let tokens = es::tokutil::tokenize(line);
+                        let labels = tokens
+                            .iter()
+                            .map(|token| {
+                                if delete.contains(&token.to_lowercase().as_str()) {
+                                    es::tokutil::Label::Filler
+                                } else {
+                                    es::tokutil::Label::Keep
+                                }
+                            })
+                            .collect();
+                        live::Scored::Es { labels }
+                    })
+                    .collect()
+            })
+        },
+    )
+}
+
+#[cfg(test)]
+pub(crate) fn stand_in_es(tagger: Option<Result<&'static [&'static str], Skip>>) {
+    tests::ES_STAND_IN.with(|current| *current.borrow_mut() = tagger);
+}
+
 /// Whether the default folder holds the current, validated schema-3 bundle.
 pub(super) fn is_installed(folder: &std::path::Path) -> bool {
+    if es::is_installed(folder) {
+        return true;
+    }
     if !folder.join(runtime::TOKENIZER).is_file() {
         return false;
     }
@@ -97,7 +206,9 @@ pub(super) fn precompile_macos(folder: &std::path::Path) -> Result<(), Skip> {
     let schema = live::schema_at(folder).map_err(Skip::Failed)?;
     runtime::compiled_for(
         folder,
-        if schema == 3 {
+        if schema == 4 {
+            es::PACKAGE
+        } else if schema == 3 {
             "CleanupTaggerV3.mlpackage"
         } else {
             runtime::PACKAGE
@@ -366,6 +477,9 @@ mod tests {
     thread_local! {
         /// The tagger [`stand_in`] named for this thread.
         pub(super) static STAND_IN: RefCell<Option<Result<&'static [&'static str], Skip>>> =
+            const { RefCell::new(None) };
+        /// The Spanish stand-in named for this thread.
+        pub(super) static ES_STAND_IN: RefCell<Option<Result<&'static [&'static str], Skip>>> =
             const { RefCell::new(None) };
     }
 

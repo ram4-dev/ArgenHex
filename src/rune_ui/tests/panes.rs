@@ -136,7 +136,7 @@ fn settings_rows_follow_each_os() {
     assert!(!out.state.settings.clean_up_what_i_say);
 }
 
-/// The cleanup tagger reads only English. When it can't run, its switch
+/// The cleanup tagger reads English and Spanish. When it can't run, its switch
 /// shows off and disabled (the saved value stays), and a note under
 /// the card says why. Auto runs it on a model that reports
 /// the language it heard.
@@ -182,8 +182,8 @@ fn clean_up_says_why_it_cannot_run_and_disables_its_switch() {
     };
 
     rt.state.settings.transcription.model = TranscriptionModelId::WhisperLargeV3Turbo;
-    rt.state.settings.transcription.language = "es".into();
-    blocked(&mut rt, "Only works in English. Your language is Spanish");
+    rt.state.settings.transcription.language = "de".into();
+    blocked(&mut rt, "Only works in English. Your language is German");
 
     rt.state.settings.transcription.model = TranscriptionModelId::ParakeetV3;
     rt.state.settings.transcription.language = "auto".into();

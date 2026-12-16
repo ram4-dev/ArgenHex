@@ -1,4 +1,5 @@
-//! On-device schema-3 cleanup, with schema-2 retained for explicit evaluation.
+//! On-device schema-3 cleanup, the schema-4 Spanish tagger, and schema-2
+//! retained for explicit evaluation.
 mod archive;
 mod guard;
 mod model;

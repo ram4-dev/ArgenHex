@@ -2360,16 +2360,14 @@ mod tests {
             clean_up_what_i_say: true,
             ..Default::default()
         };
-        assert_eq!(
-            prepare_transcript(raw, "en", Source::Dictation, on),
-            "\"hello\""
-        );
-        for language in ["es", "auto"] {
+        for language in ["en", "es", "es-AR"] {
             assert_eq!(
                 prepare_transcript(raw, language, Source::Dictation, on),
-                raw
+                "\"hello\"",
+                "{language}"
             );
         }
+        assert_eq!(prepare_transcript(raw, "auto", Source::Dictation, on), raw);
         assert_eq!(prepare_transcript(raw, "en", Source::TypedText, on), raw);
         let verbatim = DictationLabs {
             dictation_style: Some(DictationStyle::Verbatim),

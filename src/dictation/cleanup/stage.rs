@@ -1,7 +1,9 @@
 //! The cleanup stage shared by all desktop dictations.
 //!
 //! English speech passes through the structural tagger and permanent safety
-//! kernel. Verbatim, numbers-only, typed, and cancelled requests stay as heard.
+//! kernel; Spanish/Rioplatense speech runs the native mmBERT tagger and the
+//! Rust port of our cleanup rules. Verbatim, numbers-only, typed, and
+//! cancelled requests stay as heard.
 //! Missing models, deadlines, and runtime failures preserve the original text
 //! and record counts and timing, never transcript contents.
 
@@ -55,12 +57,24 @@ pub(crate) struct Dictation<'a> {
     pub(crate) screen_terms: &'a [String],
 }
 
-/// Whether the tagger reads a dictation in `language`. Only English: "auto"
-/// says nothing about the language, so it stays as heard, like every other
-/// language.
+/// Whether the tagger reads a dictation in `language`: English or Spanish.
+/// "auto" says nothing about the language, so it stays as heard.
 pub(crate) fn applies_to(language: &str) -> bool {
     let primary = language.trim().split(['-', '_']).next().unwrap_or_default();
-    primary.eq_ignore_ascii_case("en")
+    primary.eq_ignore_ascii_case("en") || primary.eq_ignore_ascii_case("es")
+}
+
+fn is_spanish(language: &str) -> bool {
+    let primary = language.trim().split(['-', '_']).next().unwrap_or_default();
+    primary.eq_ignore_ascii_case("es")
+}
+
+fn is_spanish_heard(language: &str, heard: Option<&str>) -> bool {
+    is_spanish(language)
+        || (language
+            .trim()
+            .eq_ignore_ascii_case(crate::transcription::models::AUTO_LANGUAGE)
+            && heard.is_some_and(is_spanish))
 }
 
 /// Whether the tagger reads a dictation asked for in `language`: English, or
@@ -94,13 +108,23 @@ pub(crate) fn stage(
     if !wanted(enabled, text, dictation) {
         return (text.to_owned(), skipped_on_detect(enabled, text, dictation));
     }
-    super::v2::clean(
-        text,
-        dictation.model,
-        dictation.style,
-        dictation.vocabulary,
-        dictation.screen_terms,
-    )
+    if is_spanish_heard(dictation.language, dictation.heard) {
+        super::v2::clean_spanish(
+            text,
+            dictation.model,
+            dictation.style,
+            dictation.vocabulary,
+            dictation.screen_terms,
+        )
+    } else {
+        super::v2::clean(
+            text,
+            dictation.model,
+            dictation.style,
+            dictation.vocabulary,
+            dictation.screen_terms,
+        )
+    }
 }
 
 /// The reason History gives an Auto dictation left as heard because its
@@ -153,18 +177,24 @@ pub(crate) fn prepare() {
     #[cfg(not(test))]
     if crate::app_settings::clean_up_what_i_say() && crate::app_settings::clean_up_may_run_now() {
         super::v2::warm();
+        super::v2::warm_es();
     }
 }
 
 /// Whether the loaded cleanup tagger will run and punctuate a dictation with
 /// `processes` (not raw paste or service) in `language`.
 pub(crate) fn will_punctuate(processes: bool, language: &str) -> bool {
+    let loaded = if is_spanish(language) {
+        super::v2::is_es_loaded()
+    } else {
+        super::v2::is_loaded()
+    };
     will_punctuate_when(
         processes,
         crate::app_settings::clean_up_what_i_say(),
         language,
         crate::labs::dictation_style(),
-        super::v2::is_loaded(),
+        loaded,
     )
 }
 
@@ -260,7 +290,8 @@ mod tests {
         assert!(!will_punctuate_when(false, true, "en", None, true));
         assert!(!will_punctuate_when(true, false, "en", None, true));
         assert!(!will_punctuate_when(true, true, "auto", None, true));
-        assert!(!will_punctuate_when(true, true, "es", None, true));
+        assert!(will_punctuate_when(true, true, "es", None, true));
+        assert!(!will_punctuate_when(true, true, "de", None, true));
         assert!(!will_punctuate_when(
             true,
             true,
@@ -281,33 +312,38 @@ mod tests {
         let (text, observation) = stage(true, said, &dictation("en", &live));
         assert_eq!(text, "We go");
         assert_eq!(observation.unwrap().profile, "Clean up what I say");
+        super::super::v2::stand_in_es(Some(Ok(&["eh"])));
+        let (text, observation) = stage(true, "Eh, vamos", &dictation("es", &live));
+        assert_eq!(text, "Vamos.");
+        assert_eq!(observation.unwrap().profile, "Clean up what I say");
         assert_eq!(
-            stage(true, said, &dictation("es", &live)),
-            (said.to_owned(), None)
+            stage(true, "Eh, vamos", &dictation("de", &live)),
+            ("Eh, vamos".to_owned(), None)
         );
         super::super::v2::stand_in(None);
+        super::super::v2::stand_in_es(None);
     }
 
-    /// The tagger only knows English: on Spanish it took the "no" out of
-    /// "Te digo que no puedo ir".
+    /// The Spanish tagger still protects "no" in "Te digo que no puedo ir",
+    /// and every language outside English and Spanish stays as heard.
     #[test]
-    fn every_language_but_english_stays_as_heard() {
-        for language in ["en", "EN", "en-US", "en_GB", " en "] {
+    fn every_language_but_english_and_spanish_stays_as_heard() {
+        for language in [
+            "en", "EN", "en-US", "en_GB", " en ", "es", "ES", "es-AR", "es_419", " es ",
+        ] {
             assert!(applies_to(language), "{language}");
         }
-        for language in ["es", "de", "nb", "auto", "", "eng", "es-en", "zh-Hant"] {
+        for language in ["de", "nb", "auto", "", "eng", "zh-Hant"] {
             assert!(!applies_to(language), "{language}");
         }
         let live = AtomicBool::new(false);
         let text = "Te digo que no puedo ir";
-        assert!(!wanted(true, text, &dictation("es", &live)));
+        assert!(wanted(true, text, &dictation("es", &live)));
         assert!(!wanted(true, text, &dictation("auto", &live)));
-        // The whole step, with a tagger that would take the "no" out.
-        super::super::v2::stand_in(Some(Ok(&["no"])));
-        assert_eq!(
-            stage(true, text, &dictation("es", &live)),
-            (text.to_owned(), None)
-        );
+        super::super::v2::stand_in_es(Some(Ok(&["no"])));
+        let (cleaned, observation) = stage(true, text, &dictation("es", &live));
+        assert_eq!(cleaned, "Te digo que no puedo ir.");
+        assert_eq!(observation.unwrap().profile, "Clean up what I say");
         // Detect stays as heard too, and says why (#3767).
         let (kept, observation) = stage(true, text, &dictation("auto", &live));
         assert_eq!(kept, text);
@@ -315,6 +351,7 @@ mod tests {
         assert!(skipped_on_detect_language(&observation));
         assert_eq!(observation.fallback.as_deref(), Some(DETECT_SKIP));
         super::super::v2::stand_in(None);
+        super::super::v2::stand_in_es(None);
     }
 
     /// An Auto dictation is read as English only when the model said it
@@ -329,12 +366,16 @@ mod tests {
         };
         let said = "Um, so we go";
         super::super::v2::stand_in(Some(Ok(&["um", "so"])));
+        super::super::v2::stand_in_es(Some(Ok(&["eh"])));
         for heard in ["en", "EN", "en-US"] {
             let (text, observation) = stage(true, said, &auto(Some(heard)));
             assert_eq!(text, "We go", "{heard}");
             assert!(observation.is_some());
         }
-        for heard in ["es", "eng", "zh-Hant"] {
+        let (text, observation) = stage(true, "Eh, vamos", &auto(Some("es")));
+        assert_eq!(text, "Vamos.");
+        assert!(observation.is_some());
+        for heard in ["eng", "zh-Hant"] {
             assert_eq!(
                 stage(true, said, &auto(Some(heard))),
                 (said.to_owned(), None),
@@ -355,17 +396,14 @@ mod tests {
             heard: Some("en"),
             ..dictation("es", &live)
         };
-        assert_eq!(stage(true, said, &spanish), (said.to_owned(), None));
+        assert_eq!(stage(true, "Eh, vamos", &spanish).0, "Vamos.");
         super::super::v2::stand_in(None);
+        super::super::v2::stand_in_es(None);
 
         // The Spanish sentence the tagger once broke stays as heard on Auto
-        // when the model heard Spanish, or said nothing.
+        // when the model said nothing.
         super::super::v2::stand_in(Some(Ok(&["no"])));
         let text = "Te digo que no puedo ir";
-        assert_eq!(
-            stage(true, text, &auto(Some("es"))),
-            (text.to_owned(), None)
-        );
         assert_eq!(stage(true, text, &auto(None)).0, text);
         super::super::v2::stand_in(None);
     }

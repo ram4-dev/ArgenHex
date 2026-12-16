@@ -130,6 +130,11 @@ fn main() {
         );
         println!("cargo:rustc-link-arg=-Wl,-rpath,{swift_runtime}");
     }
+    let clt_swift = "/Library/Developer/CommandLineTools/usr/lib/swift/macosx";
+    if std::path::Path::new(clt_swift).is_dir() {
+        println!("cargo:rustc-link-search=native={clt_swift}");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{clt_swift}");
+    }
 }
 
 /// Fails every OS's build when Cargo.lock puts gpu-allocator and wgpu-hal on
@@ -440,6 +445,7 @@ fn compile_swift_bridge(
         Err(error) => panic!("TARGET is unavailable: {error}"),
     };
     println!("cargo:rerun-if-changed={}", source.display());
+    println!("cargo:rerun-if-env-changed=HEX_DISABLE_FOUNDATION_MODELS");
     let mut swift = Command::new("xcrun");
     swift.args([
         "swiftc",
@@ -466,6 +472,9 @@ fn compile_swift_bridge(
             .arg(manifest_dir.join(header))
             .arg("-Xcc")
             .arg("-fblocks");
+    }
+    if std::env::var_os("HEX_DISABLE_FOUNDATION_MODELS").is_some_and(|value| !value.is_empty()) {
+        swift.args(["-D", "HEX_DISABLE_FOUNDATION_MODELS"]);
     }
     let status = swift
         .arg(&source)

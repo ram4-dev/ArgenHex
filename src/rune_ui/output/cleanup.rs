@@ -14,9 +14,9 @@ use crate::desktop::i18n::{tr, tr_fill};
 /// Why Clean up what I say can't run on any dictation with these settings,
 /// or `None` when it can.
 ///
-/// The tagger reads only English. An English language (the dictation's, or
-/// a mode's own) reaches it; so does Auto on a model that reports the
-/// language it heard, for the dictations it heard as English.
+/// The tagger reads English and Spanish. A language it reads (the
+/// dictation's, or a mode's own) reaches it; so does Auto on a model that
+/// reports the language it heard, for the dictations it heard as one of them.
 fn blocked_reason(settings: &crate::app_settings::AppSettings) -> Option<String> {
     if crate::app_settings::clean_up_may_run(settings) {
         return None;

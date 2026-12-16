@@ -3,7 +3,7 @@
 use super::super::guard::ProtectedTerms;
 #[cfg(target_os = "macos")]
 use super::bpe::Bpe;
-use super::{atoms::Atoms, pipeline, post, runtime, v3};
+use super::{atoms::Atoms, es, pipeline, post, runtime, v3};
 use serde::{Deserialize, Serialize};
 use std::{
     io::{self, BufRead, Write},
@@ -47,10 +47,17 @@ enum Model {
     #[cfg(not(target_os = "macos"))]
     V2(Box<runtime::Warm<super::onnx::Loaded>>),
     V3(Box<v3::runtime::Runtime>),
+    Es(Box<es::Runtime>),
 }
 impl Model {
     fn load(folder: &std::path::Path) -> Result<Self, String> {
         let version = super::live::schema_at(folder)?;
+        if version == 4 {
+            return es::Runtime::load(folder)
+                .map(Box::new)
+                .map(Self::Es)
+                .map_err(|skip| skip.reason());
+        }
         if version == 3 {
             return v3::runtime::Runtime::load(folder)
                 .map(Box::new)
@@ -101,6 +108,17 @@ impl Model {
     ) -> Result<(String, Vec<String>), String> {
         let (terms, compounds) = protection;
         match self {
+            Self::Es(model) => {
+                let labels = model.score_line(text, Some(deadline))?;
+                let tokens = es::tokutil::tokenize(text);
+                if tokens.len() != labels.len() {
+                    return Err(
+                        "the cleanup ES model answered fewer tokens than it was given".into(),
+                    );
+                }
+                let (rendered, actions, _) = es::apply(&tokens, &labels);
+                Ok((rendered, actions.iter().map(|a| format!("{a:?}")).collect()))
+            }
             Self::V3(model) => {
                 let atoms = Atoms::new(text);
                 let logits = model.score(&atoms.model_words(), asr, casual, Some(deadline))?;
