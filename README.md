@@ -3,7 +3,7 @@
 <img src="app/AppIcon.icon/Assets/Image.png" alt="Logo de ArgenHex: los hexágonos de Hex con chambergo y poncho celeste y blanco" width="144">
 
 ArgenHex is a fork of [Hex](https://github.com/anomalyco/hex) with native
-Spanish/Rioplatense dictation cleanup on macOS. See [ARGENHEX.md](ARGENHEX.md).
+Spanish/Rioplatense dictation cleanup on macOS, Windows and Linux. See [ARGENHEX.md](ARGENHEX.md).
 
 <a href="https://opencode.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://opencode.ai/brand/badges/opencode-built-with-g-dark-20.svg"><img alt="Built with OpenCode" src="https://opencode.ai/brand/badges/opencode-built-with-g-light-20.svg" height="20" /></picture></a>
 

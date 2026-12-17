@@ -17,11 +17,18 @@ dictado en español/rioplatense. No usa daemon Python ni un transform de
 - **Ruteo:** `stage.rs` acepta `es` además de `en`; detecta español pedido o
   escuchado en modo Auto y llama a `v2::clean_spanish`. `will_punctuate`,
   `prepare`, settings y la salida de UI/CLI acompañan el idioma.
-- **Descarga e instalación:** `cleanup/model.rs` baja el bundle Core ML desde
-  Hugging Face, verifica SHA-256 y lo instala atómicamente en
-  `~/Library/Application Support/hex/models/cleanup-es`, compilándolo antes del
-  primer uso. Se puede sobreescribir con `HEX_CLEANUP_ES_MODEL_DIR` o
+- **Descarga e instalación:** `cleanup/model.rs` baja el bundle desde Hugging
+  Face, verifica SHA-256 y lo instala atómicamente en
+  `~/Library/Application Support/hex/models/cleanup-es`. En macOS es el paquete
+  Core ML int8 (65 MB zipeado) y se compila antes del primer uso; en Windows y
+  Linux es el export ONNX int8 (61 MB zipeado), que `es.rs` corre con el motor
+  ONNX en Rust (tract) y pliega a `MatMul` en f32 al cargar. Se puede
+  sobreescribir la carpeta con `HEX_CLEANUP_ES_MODEL_DIR` o
   `HEX_CLEANUP_MODEL_DIR`.
+- **Tamaño:** el modelo tiene 67,5 M de parámetros con un vocabulario recortado
+  de 65.536 tokens (de los 256.000 multilingües) y pesos int8: 65 MB en Core ML
+  y 61 MB en ONNX. La primera versión, con el vocabulario completo y Core ML
+  float32, pesaba 502 MB.
 
 El modelo y el dataset están publicados en:
 
@@ -36,10 +43,13 @@ target/debug/hex dev cleanup-eval \
   < eval_cases.ndjson
 ```
 
-En macOS el bundle se descarga automáticamente si falta; el esquema 4 solo se
-soporta en macOS por ahora (Linux/Windows conservan el tagger inglés schema 3).
-La evaluación local dio 90/90 textos exactos contra la referencia Python v4,
-con ~20 ms de mediana por caso en Apple Silicon.
+El bundle se descarga automáticamente si falta en las tres plataformas de
+escritorio. La evaluación local contra la referencia Python v4 sobre los 90
+casos dio 90/90 con el modelo original float32, 86/90 con el vocabulario
+recortado en fp32, 85/90 con el paquete Core ML int8 y 84/90 con el export ONNX
+int8 ejecutado por tract. Las diferencias están en palabras técnicas poco
+frecuentes y en dos casos borde de puntuación y una "la"; el F1 de borrado en
+validación no cambió (0.9879).
 
 ## App de macOS
 

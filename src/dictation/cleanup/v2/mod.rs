@@ -11,7 +11,6 @@ mod es;
 pub(crate) mod eval;
 mod itn;
 mod live;
-#[cfg(any(not(target_os = "macos"), test))]
 mod onnx;
 mod pipeline;
 mod post;
@@ -209,18 +208,17 @@ pub(super) fn is_es_installed(folder: &std::path::Path) -> bool {
 #[cfg(all(target_os = "macos", not(test)))]
 pub(super) fn precompile_macos(folder: &std::path::Path) -> Result<(), Skip> {
     let schema = live::schema_at(folder).map_err(Skip::Failed)?;
-    runtime::compiled_for(
-        folder,
-        if schema == 4 {
-            es::PACKAGE
-        } else if schema == 3 {
-            "CleanupTaggerV3.mlpackage"
-        } else {
-            runtime::PACKAGE
-        },
-        super::tagger::compile,
-    )
-    .map(|_| ())
+    let package = if schema == 4 {
+        es::PACKAGE
+    } else if schema == 3 {
+        "CleanupTaggerV3.mlpackage"
+    } else {
+        runtime::PACKAGE
+    };
+    if !folder.join(package).is_dir() {
+        return Ok(());
+    }
+    runtime::compiled_for(folder, package, super::tagger::compile).map(|_| ())
 }
 
 #[cfg(not(test))]

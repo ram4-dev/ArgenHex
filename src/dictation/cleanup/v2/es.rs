@@ -12,6 +12,11 @@ use super::super::stage::Skip;
 use tokutil::Label;
 
 pub(super) const PACKAGE: &str = "CleanupTaggerES.mlpackage";
+const ONNX_INT8: &str = "cleanup_tagger_es.int8.onnx";
+const ONNX_FP32: &str = "cleanup_tagger_es.onnx";
+/// Linear projections behind dynamically quantized MatMuls in the INT8 export:
+/// four per layer (Wqkv, Wo, Wi, Wo), plus the head dense layer and classifier.
+const ONNX_INT8_FOLDS: usize = 90;
 const TOKENIZER: &str = "tokenizer.json";
 const RUNTIME: &str = "runtime.json";
 
@@ -66,14 +71,28 @@ pub(super) fn is_installed(folder: &Path) -> bool {
     if Config::parse(&json).is_err() || !folder.join(TOKENIZER).is_file() {
         return false;
     }
-    folder.join(PACKAGE).is_dir()
+    folder.join(PACKAGE).is_dir() || onnx_path(folder).is_some()
+}
+
+fn onnx_path(folder: &Path) -> Option<PathBuf> {
+    let int8 = folder.join(ONNX_INT8);
+    if int8.is_file() {
+        return Some(int8);
+    }
+    let fp32 = folder.join(ONNX_FP32);
+    fp32.is_file().then_some(fp32)
+}
+
+enum Backend {
+    #[cfg(target_os = "macos")]
+    CoreMl(super::super::tagger::Loaded),
+    Onnx(super::onnx::Loaded),
 }
 
 pub(super) struct Runtime {
     tokenizer: tokenizer::Tokenizer,
     config: Config,
-    #[cfg(target_os = "macos")]
-    model: super::super::tagger::Loaded,
+    backend: Backend,
 }
 
 impl Runtime {
@@ -84,30 +103,38 @@ impl Runtime {
         let config = Config::parse(&read(RUNTIME)?).map_err(Skip::Failed)?;
         let tokenizer = tokenizer::Tokenizer::from_json(&read(TOKENIZER)?).map_err(Skip::Failed)?;
         #[cfg(target_os = "macos")]
-        let model = {
+        if folder.join(PACKAGE).is_dir() {
             use super::super::tagger::{compile, load};
             let compiled = super::runtime::compiled_for(folder, PACKAGE, compile)?;
-            load(&compiled).map_err(|error| {
+            let model = load(&compiled).map_err(|error| {
                 let _ = std::fs::remove_dir_all(&compiled);
                 Skip::Failed(error)
-            })?
-        };
-        #[cfg(not(target_os = "macos"))]
-        return Err(Skip::Failed(
-            "the Spanish cleanup model is not available on this platform yet".into(),
-        ));
-        #[cfg(target_os = "macos")]
-        {
+            })?;
             let loaded = Self {
                 tokenizer,
                 config,
-                model,
+                backend: Backend::CoreMl(model),
             };
             loaded
                 .score_line("A ver, probando el limpiador.", None)
                 .map_err(Skip::Failed)?;
-            Ok(loaded)
+            return Ok(loaded);
         }
+        let path = onnx_path(folder).ok_or_else(|| {
+            Skip::Failed("the Spanish cleanup bundle has no model package or ONNX export".into())
+        })?;
+        let folds = path.ends_with(".int8.onnx").then_some(ONNX_INT8_FOLDS);
+        let model =
+            super::onnx::Loaded::with_heads(&path, &["logits"], folds).map_err(Skip::Failed)?;
+        let loaded = Self {
+            tokenizer,
+            config,
+            backend: Backend::Onnx(model),
+        };
+        loaded
+            .score_line("A ver, probando el limpiador.", None)
+            .map_err(Skip::Failed)?;
+        Ok(loaded)
     }
 
     pub fn score_line(&self, text: &str, deadline: Option<Instant>) -> Result<Vec<Label>, String> {
@@ -127,10 +154,17 @@ impl Runtime {
             }
             let encoded = self.tokenizer.encode_words(chunk, self.config.max_seq_len);
             let ids: Vec<i32> = encoded.ids.iter().map(|&id| id as i32).collect();
-            #[cfg(target_os = "macos")]
-            let rows = core_ml(&self.model, &ids)?;
-            #[cfg(not(target_os = "macos"))]
-            let rows: Vec<[f32; 4]> = Vec::new();
+            let rows = match &self.backend {
+                #[cfg(target_os = "macos")]
+                Backend::CoreMl(model) => core_ml(model, &ids)?,
+                Backend::Onnx(model) => {
+                    let heads = super::onnx::run_heads(model, &ids, &[4])?;
+                    heads[0]
+                        .chunks_exact(4)
+                        .map(|row| [row[0], row[1], row[2], row[3]])
+                        .collect()
+                }
+            };
             if rows.len() != ids.len() || rows.iter().flatten().any(|v| !v.is_finite()) {
                 return Err("cleanup ES returned invalid logits".into());
             }
@@ -205,13 +239,8 @@ impl super::super::tagger::Runtime for TaggerRuntime {
     fn load(&self) -> Result<Model, Skip> {
         let folder = folder().map_err(|e| Skip::Failed(e.to_string()))?;
         if uses_default_folder() && !is_installed(&folder) {
-            #[cfg(target_os = "macos")]
-            {
-                super::super::model::start_install_es();
-                return Err(Skip::ModelMissing);
-            }
-            #[cfg(not(target_os = "macos"))]
-            return Err(Skip::NotInstalled);
+            super::super::model::start_install_es();
+            return Err(Skip::ModelMissing);
         }
         Runtime::load(&folder).map(|runtime| Model::Es(Box::new(runtime)))
     }

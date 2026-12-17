@@ -48,18 +48,33 @@ pub(super) const TAGGER_V3_ONNX: Artifact = Artifact {
     direct_url: None,
 };
 
-/// The Spanish/Rioplatense tagger on macOS: a schema-4 Core ML package,
+/// The Spanish/Rioplatense tagger on macOS: a schema-4 INT8 Core ML package,
 /// BPE tokenizer, and runtime.json, published on Hugging Face.
 #[cfg(any(target_os = "macos", test))]
 pub(super) const TAGGER_ES_MACOS: Artifact = Artifact {
     tag: "argenhex-cleanup-es",
     asset: "argenhex-cleanup-es-macos.zip",
-    bytes: 526_591_138,
-    sha256: "8e585d13440b4b810e38b4c060025819bf57e08baff77ff5c028bf33e67aedf5",
+    bytes: 65_125_676,
+    sha256: "b39dcddfe238eca743c0629fa0eba75cc95962022b30fdd47f1f9523c9ebf755",
     root: "cleanup-es",
     name: "ArgenHex-Cleanup-ES-macos",
     direct_url: Some(
         "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip",
+    ),
+};
+
+/// The Spanish/Rioplatense tagger on Windows and Linux: an INT8 ONNX export,
+/// BPE tokenizer, and runtime.json, published on Hugging Face.
+#[cfg(any(not(target_os = "macos"), test))]
+pub(super) const TAGGER_ES_ONNX: Artifact = Artifact {
+    tag: "argenhex-cleanup-es",
+    asset: "argenhex-cleanup-es-onnx.zip",
+    bytes: 60_656_494,
+    sha256: "0ba0ded6fe3fb08fa7a43c544f8da8d93adccc622c530dd83d91956318af1c92",
+    root: "cleanup-es",
+    name: "ArgenHex-Cleanup-ES-onnx",
+    direct_url: Some(
+        "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/onnx/argenhex-cleanup-es-onnx.zip",
     ),
 };
 
@@ -70,11 +85,10 @@ const LIMITS: Limits = Limits {
     bytes: 64 << 20,
 };
 
-/// The Spanish package unpacks to about 570 MiB in ten entries.
-#[cfg(any(target_os = "macos", test))]
+/// The Spanish package unpacks to about 90 MiB in a few dozen entries.
 const LIMITS_ES: Limits = Limits {
     entries: 32,
-    bytes: 600 << 20,
+    bytes: 200 << 20,
 };
 
 impl Artifact {
@@ -172,14 +186,7 @@ pub(super) fn install_folder(
     remove_dir(&staging)?;
     fs::create_dir_all(&staging)?;
     let limits = if artifact.root == "cleanup-es" {
-        #[cfg(any(target_os = "macos", test))]
-        {
-            LIMITS_ES
-        }
-        #[cfg(not(any(target_os = "macos", test)))]
-        {
-            LIMITS
-        }
+        LIMITS_ES
     } else {
         LIMITS
     };
@@ -280,16 +287,21 @@ pub(super) fn start_install() {
     );
 }
 
-/// Starts installing the Spanish/Rioplatense tagger on macOS in the background.
-#[cfg(all(not(test), target_os = "macos"))]
+/// Starts installing the Spanish/Rioplatense tagger in the background: the
+/// Core ML package on macOS and the ONNX export on Windows and Linux.
+#[cfg(not(test))]
 pub(super) fn start_install_es() {
     use std::sync::Mutex;
     use std::sync::atomic::AtomicBool;
 
     static INSTALLING: AtomicBool = AtomicBool::new(false);
     static LAST_FAILURE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    #[cfg(target_os = "macos")]
+    let artifact = &TAGGER_ES_MACOS;
+    #[cfg(not(target_os = "macos"))]
+    let artifact = &TAGGER_ES_ONNX;
     start_install_with(
-        &TAGGER_ES_MACOS,
+        artifact,
         &INSTALLING,
         &LAST_FAILURE,
         super::v2::is_es_installed,
@@ -380,6 +392,10 @@ mod tests {
         assert_eq!(
             TAGGER_ES_MACOS.url(),
             "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/coreml/argenhex-cleanup-es-macos.zip"
+        );
+        assert_eq!(
+            TAGGER_ES_ONNX.url(),
+            "https://huggingface.co/ram4dev/argenhex-cleanup-es/resolve/main/onnx/argenhex-cleanup-es-onnx.zip"
         );
     }
 

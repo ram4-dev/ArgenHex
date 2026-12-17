@@ -1,3 +1,4 @@
+#![cfg_attr(target_os = "macos", allow(dead_code))]
 //! Pure-Rust CPU ONNX runner for Labs › Clean up what I say v2 on Windows
 //! and Linux, through `tract-onnx`.
 //!
@@ -22,7 +23,9 @@ mod model;
 use super::super::stage::Skip;
 use super::bpe::Bpe;
 use super::decode::{ACTIONS, CASES, PUNCTS, SPANS, WordLogits};
-use super::runtime::{self, RUNTIME, Scored, TOKENIZER, WARM_UP, Warm};
+#[cfg(any(not(target_os = "macos"), test))]
+use super::runtime::Scored;
+use super::runtime::{self, RUNTIME, TOKENIZER, WARM_UP, Warm};
 #[cfg(test)]
 pub(super) use model::run_heads_with_executor;
 pub(super) use model::{Loaded, run_heads};
