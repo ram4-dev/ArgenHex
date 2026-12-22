@@ -63,8 +63,15 @@ fn show(bundle: &Path) -> anyhow::Result<()> {
     let sound = sound(bundle);
     // Read the recorded area before possibly cleaning up the staging bundle.
     let (display_id, screen, capture) = recorded_area(bundle);
+    let transcript = if crate::labs::screen_recording_transcript() {
+        scrawl_capture::bundle::read_manifest(bundle)
+            .map(|manifest| manifest.transcript.text.trim().to_owned())
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
     let runtime = after_capture::system_runtime()?;
-    let report = after_capture::deliver_movie(
+    let delivered = after_capture::deliver_movie(
         &runtime,
         plan,
         &folder,
@@ -104,7 +111,17 @@ fn show(bundle: &Path) -> anyhow::Result<()> {
                 duration_ms,
             })
         },
-    )?;
+    );
+    if !transcript.is_empty()
+        && let Err(error) = scrawl_capture::handoff::copy_string_to_clipboard(&transcript)
+    {
+        tracing::warn!(
+            %error,
+            code = "recording_transcript_copy_failed",
+            "could not copy the recording transcript"
+        );
+    }
+    let report = delivered?;
     if report.all_failed() {
         anyhow::bail!("recording was not delivered ({})", report.failed_actions());
     }

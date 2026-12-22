@@ -70,7 +70,7 @@ pub(super) fn collect(
     } else {
         Timeline::new(t0, bundle.join("audio.wav"))
     };
-    if !clip && !silent {
+    if !silent && (!clip || crate::labs::screen_recording_transcript()) {
         timeline.roll_words(words_cancel);
     }
     // A Screenshots recording goes to its card, never the router.
@@ -128,6 +128,8 @@ pub(super) fn collect(
                 let (audio, words) = timeline.finish_with_words(through, closed);
                 if let Some(words) = words {
                     capture.set_transcriber(words);
+                } else if clip && crate::labs::screen_recording_transcript() {
+                    capture.set_transcriber(super::words::chosen_transcriber());
                 }
                 Some(audio)
             };

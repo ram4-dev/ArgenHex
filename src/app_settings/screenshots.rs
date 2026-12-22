@@ -1603,6 +1603,31 @@ mod tests {
     }
 
     #[test]
+    #[cfg(hex_capture)]
+    fn transcript_lab_enables_recording_and_the_record_shortcut() {
+        let mut settings = AppSettings::default();
+        settings.labs.screenshots = false;
+        settings.capture.enabled = false;
+        settings.labs.screen_recording = false;
+        settings.labs.screen_recording_transcript = true;
+        assert!(settings.screen_recording_on());
+        assert!(settings.screenshot_recording_available());
+        if cfg!(target_os = "macos") {
+            assert_eq!(
+                settings.active_screenshot_record_hotkey(),
+                settings.screenshots.record_hotkey.as_ref()
+            );
+        } else {
+            let record = HotkeyBinding::screenshot_record_default();
+            settings.screenshots.record_hotkey = Some(record.clone());
+            assert_eq!(settings.active_screenshot_record_hotkey(), Some(&record));
+        }
+        settings.labs.screen_recording_transcript = false;
+        assert!(!settings.screen_recording_on());
+        assert!(settings.active_screenshot_record_hotkey().is_none());
+    }
+
+    #[test]
     #[cfg(not(target_os = "macos"))]
     fn non_mac_record_shortcut_defaults_unbound_and_configured_choice_runs() {
         let defaults = ScreenshotSettings::default();

@@ -306,11 +306,13 @@ impl AppSettings {
         self.screen_recording_on()
     }
 
-    /// Whether Labs › Screen recording is on: its own Lab switch on a capture
-    /// build (macOS, Windows or Linux), never inherited from Annotate or Labs
-    /// › Screenshots.
+    /// Whether Labs › Screen recording or Labs › Screen recording transcript
+    /// is on: either Lab switch enables recording on a capture build (macOS,
+    /// Windows or Linux), never inherited from Annotate or Labs › Screenshots.
     pub fn screen_recording_on(&self) -> bool {
-        crate::labs::Feature::ScreenRecording.saved_on(self)
+        cfg!(hex_capture)
+            && (crate::labs::Feature::ScreenRecording.saved_on(self)
+                || crate::labs::Feature::ScreenRecordingTranscript.saved_on(self))
     }
 }
 

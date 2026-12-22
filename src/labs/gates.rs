@@ -624,10 +624,19 @@ pub fn screenshots() -> bool {
 /// Labs › Screen recording: independent screen recording, needing neither
 /// Annotate nor Labs › Screenshots (macOS, Windows and Linux capture builds;
 /// read where recording starts and stops, in the toolbar, and by settings
-/// pages and shortcuts).
+/// pages and shortcuts). Its transcript companion also enables recording.
 #[cfg_attr(not(hex_capture), allow(dead_code))]
 pub fn screen_recording() -> bool {
-    feature_on(Feature::ScreenRecording)
+    feature_on(Feature::ScreenRecording) || feature_on(Feature::ScreenRecordingTranscript)
+}
+
+/// Labs › Screen recording transcript: standalone screen recordings transcribe
+/// their microphone audio as they record and copy the finished transcript to
+/// the clipboard (macOS, Windows and Linux capture builds; read where a
+/// recording starts and when it is delivered).
+#[cfg_attr(not(hex_capture), allow(dead_code))]
+pub fn screen_recording_transcript() -> bool {
+    feature_on(Feature::ScreenRecordingTranscript)
 }
 
 /// Labs › Auto-close screenshot cards: a screenshot card left alone closes

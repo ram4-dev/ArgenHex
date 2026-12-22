@@ -62,6 +62,7 @@ mod portuguese;
 mod rise_and_fall;
 mod routing;
 mod russian;
+mod screen_recording_transcript;
 mod screenshot_workflow;
 mod screenshots;
 mod settings;

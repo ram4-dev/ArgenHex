@@ -66,6 +66,7 @@ impl Feature {
             Self::AnnotatePointerScreen => "Record the screen under the pointer",
             Self::Screenshots => "Screenshots",
             Self::ScreenRecording => "Screen recording",
+            Self::ScreenRecordingTranscript => "Screen recording transcript",
             Self::AnnotateReplay => "Annotate last 15 seconds",
             Self::CapsLockDictation => "Caps Lock dictation",
             Self::OpenCodeInWsl => "OpenCode in WSL",
@@ -432,6 +433,9 @@ impl Feature {
             }
             Self::ScreenRecording => {
                 "Record an area, a window or an entire screen with optional audio"
+            }
+            Self::ScreenRecordingTranscript => {
+                "Transcribe a screen recording's microphone audio as it records, and copy the transcript to the clipboard when it stops"
             }
             Self::ScreenshotAutoClose => {
                 "Close each screenshot card in the corner by itself after five seconds, unless your pointer is on it"

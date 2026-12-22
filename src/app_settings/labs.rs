@@ -361,6 +361,11 @@ pub struct LabsSettings {
     /// own shortcut, settings and start/stop flow (macOS, Windows and Linux
     /// capture builds; Labs › Screen recording).
     pub screen_recording: bool,
+    /// While Screen recording is on, transcribes each recording's microphone
+    /// audio as it records and copies the transcript to the clipboard when it
+    /// stops (macOS, Windows and Linux capture builds; Labs › Screen recording
+    /// transcript).
+    pub screen_recording_transcript: bool,
     /// A written Annotate capture copies as one light zip file (macOS,
     /// Linux, and Windows).
     pub copy_capture_zip: bool,
@@ -856,6 +861,7 @@ impl Default for LabsSettings {
             annotate_pointer_screen: false,
             screenshots: false,
             screen_recording: false,
+            screen_recording_transcript: false,
             copy_capture_zip: false,
             stop_any_call_recording: false,
             meeting_api_status: false,

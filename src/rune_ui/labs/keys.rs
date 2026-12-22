@@ -77,6 +77,7 @@ pub(super) fn row_key(lab: super::Lab) -> &'static str {
         Feature::AnnotatePointerScreen => "lab-annotate-pointer-screen",
         Feature::Screenshots => "lab-screenshots",
         Feature::ScreenRecording => "lab-screen-recording",
+        Feature::ScreenRecordingTranscript => "lab-screen-recording-transcript",
         Feature::AnnotateReplay => "lab-annotate-replay",
         Feature::CopyCaptureZip => "lab-copy-capture-zip",
         Feature::AnnotateAgentTools => "lab-annotate-agent-tools",

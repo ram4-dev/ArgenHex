@@ -873,6 +873,10 @@ fn rows(ui: &Ui) -> Vec<Row> {
     if Feature::ScreenRecording.on_this_os() {
         rows.push(row(Feature::ScreenRecording, Some(&CAMERA)));
     }
+    #[cfg(hex_capture)]
+    if Feature::ScreenRecordingTranscript.on_this_os() {
+        rows.push(row(Feature::ScreenRecordingTranscript, Some(&CAMERA)));
+    }
     // The ISO section key, left of 1, may be a shortcut with no modifier
     // (Labs › § key alone, Linux and macOS).
     if matches!(
@@ -1327,6 +1331,8 @@ fn extras(ui: &Ui, p: Paint, entry: &Row, layer: &mut Vec<El>) -> Option<El> {
         Lab::Feature(Feature::Screenshots) => Some(screenshots::body(ui, p)),
         #[cfg(hex_capture)]
         Lab::Feature(Feature::ScreenRecording) => Some(recording::card(ui, p)),
+        #[cfg(hex_capture)]
+        Lab::Feature(Feature::ScreenRecordingTranscript) => Some(recording::transcript_card(ui, p)),
         _ => None,
     }
 }

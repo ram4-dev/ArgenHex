@@ -265,7 +265,7 @@ fn save_error_note(failed: &Path, error: &str, p: Paint) -> El {
     )
 }
 
-fn system_shortcut_notice(p: Paint, inset: bool) -> El {
+pub(super) fn system_shortcut_notice(p: Paint, inset: bool) -> El {
     let notice = col()
         .key("system-shortcut")
         .gap(8.0)

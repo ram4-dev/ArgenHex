@@ -5,9 +5,9 @@
 pub(super) mod rolling;
 
 use std::path::Path;
-use std::sync::Weak;
 #[cfg(not(target_os = "macos"))]
 use std::sync::mpsc;
+use std::sync::{Arc, Weak};
 
 #[cfg(not(target_os = "macos"))]
 use std::time::Duration;
@@ -52,6 +52,11 @@ struct HeardPiece {
 
 /// The transcriber `capture.transcriber` names when a capture is written.
 pub(super) struct ChosenTranscriber;
+
+/// The chosen capture transcriber for a clip that has no rolled words to finish.
+pub(super) fn chosen_transcriber() -> Arc<dyn Transcriber> {
+    Arc::new(ChosenTranscriber)
+}
 
 impl ChosenTranscriber {
     fn hex(&self) -> HexTranscriber {

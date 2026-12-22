@@ -62,6 +62,7 @@ pub(super) const FAIL_FOLDER_UNAVAILABLE: &str = "folder_unavailable";
 pub(super) const FAIL_MOVIE_EXPORT_FAILED: &str = "movie_export_failed";
 pub(super) const FAIL_AUDIO_EXPORT_FAILED: &str = "audio_export_failed";
 pub(super) const FAIL_COPY_FAILED: &str = "copy_failed";
+pub(super) const FAIL_TRANSCRIPT_COPY_FAILED: &str = "transcript_copy_failed";
 pub(super) const FAIL_SAVE_OFF_UNSUPPORTED: &str = "save_off_unsupported";
 pub(super) const NOTE_STAGING_CLEANUP_FAILED: &str = "staging_cleanup_failed";
 
@@ -74,6 +75,7 @@ pub(super) struct DeliveryReport {
     pub(super) saved: bool,
     pub(super) audio_embedded: bool,
     pub(super) copied: bool,
+    pub(super) transcript_copied: bool,
     pub(super) staging_removed: bool,
     pub(super) failures: Vec<&'static str>,
     pub(super) notes: Vec<&'static str>,
@@ -109,6 +111,7 @@ pub(super) fn written(bundle: PathBuf) {
                     audio_embedded = report.audio_embedded,
                     audio_sidecar = report.audio.is_some(),
                     copied = report.copied,
+                    transcript_copied = report.transcript_copied,
                     staging_removed = report.staging_removed,
                     "portable recording delivered"
                 );
@@ -141,6 +144,22 @@ fn platform_copy_file(path: &Path) -> bool {
 
 #[cfg(not(any(target_os = "linux", target_os = "windows")))]
 fn platform_copy_file(_path: &Path) -> bool {
+    false
+}
+
+/// Copies plain text to the platform clipboard.
+#[cfg(target_os = "windows")]
+fn platform_copy_text(text: &str) -> bool {
+    scrawl_capture::win::clipboard::set_text(text).is_ok()
+}
+
+#[cfg(target_os = "linux")]
+fn platform_copy_text(text: &str) -> bool {
+    super::with_linux_paster(|paster| paster.copy(text)).is_ok()
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+fn platform_copy_text(_text: &str) -> bool {
     false
 }
 
@@ -333,6 +352,9 @@ fn deliver_with_mux(
     // bundle clock zero while audio.wav starts at zero (pre-roll included);
     // audio_stopped_at_ms is already reflected in the streamed WAV's length.
     let audio_offset_ms = audio_offset_from_manifest(manifest.video_offset_ms);
+    let transcript = crate::labs::screen_recording_transcript()
+        .then(|| manifest.transcript.text.trim().to_owned())
+        .filter(|text| !text.is_empty());
     let mut audio_embedded = false;
     let (movie_partial, audio_partial) = if let Some(audio) = audio_source.as_ref() {
         let mux_partial = match reserve_mux_partial(&folder) {
@@ -440,6 +462,14 @@ fn deliver_with_mux(
             report.copied = true;
         } else {
             report.failures.push(FAIL_COPY_FAILED);
+        }
+    }
+
+    if let Some(text) = transcript.as_deref() {
+        if platform_copy_text(text) {
+            report.transcript_copied = true;
+        } else {
+            report.failures.push(FAIL_TRANSCRIPT_COPY_FAILED);
         }
     }
 

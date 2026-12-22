@@ -796,6 +796,11 @@ pub(super) const KEYS: &[Key] = &[
         "Labs: record the screen with screenshots.record_hotkey and its delivery settings, independent of Annotate and Screenshots (macOS, Windows, Linux); encoding and system-audio options are macOS only",
     ),
     key(
+        "labs.screen_recording_transcript",
+        Kind::Bool,
+        "Labs: while Screen recording is on, transcribe each recording's microphone audio as it records and copy the transcript to the clipboard when it stops (macOS, Windows, Linux); a recording with no speech leaves the clipboard alone",
+    ),
+    key(
         "labs.annotate_replay",
         Kind::Bool,
         "Labs: keep a rolling 15-second screen buffer so hex capture replay or capture.replay_hotkey saves what just happened; macOS shows the screen-recording dot the whole time it's on (macOS 27+)",

@@ -159,9 +159,10 @@ pub(crate) fn begin() -> bool {
 const STOP_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(450);
 
 /// The record shortcut: stops an active Screenshots recording, or opens the
-/// recording toolbar. Stopping stays available even when recording was just
-/// turned off. Nothing while an Annotate capture records. Safe from any
-/// thread.
+/// recording toolbar. With Labs › Screen recording transcript on, it instead
+/// opens an area selection with no toolbar and records as soon as the area is
+/// selected. Stopping stays available even when recording was just turned
+/// off. Nothing while an Annotate capture records. Safe from any thread.
 pub(crate) fn record() -> bool {
     match crate::capture_host::snapshot().recording {
         Some(recording) if recording.clip => {
@@ -183,7 +184,9 @@ pub(crate) fn record() -> bool {
 }
 
 /// Opens the picker to shoot or, with `record`, reopens the recording toolbar
-/// (or the unified picker when Labs › Unified capture is on).
+/// (or the unified picker when Labs › Unified capture is on). With Labs ›
+/// Screen recording transcript on, `record` opens the area picker directly
+/// without its toolbar.
 /// The permission helper calls this again once its grant is made.
 pub(crate) fn open(record: bool) -> bool {
     if timer::active() {
@@ -196,6 +199,13 @@ pub(crate) fn open(record: bool) -> bool {
         direct::invalidate();
         if !crate::app_settings::screen_recording_on() {
             false
+        } else if crate::labs::screen_recording_transcript() {
+            open_picker(
+                picker::Purpose::Record,
+                crate::app_settings::RecordKind::Area,
+                false,
+                picker::Launch::Direct,
+            )
         } else if crate::labs::unified_capture() {
             unified::open_record()
         } else {

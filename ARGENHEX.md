@@ -82,6 +82,18 @@ sin Xcode completo:
 Para compilar en esta máquina se usó Rust nightly (por APIs recientes de la
 biblioteca estándar) y el `rust-toolchain` local; ver el historial del fork.
 
+## Transcripción de grabaciones de pantalla
+
+Labs › **Screen recording transcript** (`labs.screen_recording_transcript`)
+usa el atajo de grabación (`screenshots.record_hotkey`): al apretarlo se abre la
+selección de un área de la pantalla y, al soltar, arranca la grabación (el mismo
+atajo la detiene). Mientras se graba, el audio del micrófono se transcribe en
+vivo con el modelo local de dictado y, al detener la grabación, el texto se
+copia al portapapeles. Si la grabación no tiene voz, el portapapeles queda como
+estaba. Se prende desde Labs o con
+`argenhex labs on screen-recording-transcript` (no hace falta prender Screen
+recording); en Windows y Linux la copia ocurre después de guardar el MP4.
+
 ## Tests
 
 ```bash

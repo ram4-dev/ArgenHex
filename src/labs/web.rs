@@ -15,6 +15,7 @@ impl Feature {
                 self,
                 Self::Screenshots
                     | Self::ScreenRecording
+                    | Self::ScreenRecordingTranscript
                     | Self::AnnotateReplay
                     | Self::AnnotatePointerScreen
                     | Self::CopyCaptureZip
@@ -134,6 +135,7 @@ mod tests {
             Feature::Translate,
             Feature::Screenshots,
             Feature::ScreenRecording,
+            Feature::ScreenRecordingTranscript,
             Feature::AnnotateReplay,
             Feature::AnnotatePointerScreen,
             Feature::CopyCaptureZip,

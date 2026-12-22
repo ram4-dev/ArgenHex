@@ -297,6 +297,9 @@ impl Feature {
             Self::ScreenRecording => {
                 "Record the screen with its own shortcut, audio and delivery settings, independent of Annotate and Screenshots (labs.screen_recording, macOS, Windows, Linux)"
             }
+            Self::ScreenRecordingTranscript => {
+                "Transcribe a screen recording's microphone audio as it records using the local transcription model and copy the transcript to the clipboard when it stops; its shortcut picks an area and starts recording as soon as the area is selected, and a recording with no speech leaves the clipboard alone (labs.screen_recording_transcript, macOS, Windows, Linux)"
+            }
             Self::ScreenshotAutoClose => {
                 "With Screenshots on, each shot's or recording's card in the corner closes by itself once it has rested five seconds with the pointer off it, no note on it, and not open in the editor; moving the pointer onto a card holds it, and the count starts again when the pointer leaves. The file is already saved, and Restore Last Capture brings a closed card back. Off, cards stay until you close them (macOS)"
             }

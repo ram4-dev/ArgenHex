@@ -66,6 +66,24 @@ fn toggle(ui: &mut Ui) {
     ui.lab_store.recording.failed = !crate::capture_host::toggle_screen_recording();
 }
 
+fn toggle_transcript(ui: &mut Ui) {
+    if !ui.settings.screen_recording_on() {
+        return;
+    }
+    if ui.is_fixture() {
+        ui.lab_store.recording.active ^= true;
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        ui.lab_store.recording.failed = !crate::screenshots::record();
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        ui.lab_store.recording.failed = !crate::capture_host::toggle_screen_recording();
+    }
+}
+
 pub(super) fn card(ui: &Ui, p: Paint) -> El {
     let state = &ui.lab_store.recording;
     let s = &ui.settings.screenshots;
@@ -103,23 +121,7 @@ pub(super) fn card(ui: &Ui, p: Paint) -> El {
         ));
     }
     if ui.records_shortcuts() {
-        let conflict = !needs_save
-            && s.record_hotkey.is_some()
-            && ui.settings.active_screenshot_record_hotkey().is_none();
-        let description = if conflict {
-            Some((tr("Already in use").to_owned(), p.danger()))
-        } else if s.record_hotkey.is_some() {
-            settings::granted(ui, p, ShortcutTarget::ScreenshotRecord)
-        } else {
-            None
-        };
-        rows.push(described_row(
-            p,
-            "screenshot-record-shortcut",
-            tr("Shortcut"),
-            description,
-            record_control(ui, p),
-        ));
+        rows.push(shortcut_row(ui, p, "screenshot-record-shortcut"));
     }
     if state.failed {
         rows.push(note("recording-error", tr("Recording failed."), p.danger()));
@@ -183,6 +185,60 @@ pub(super) fn card(ui: &Ui, p: Paint) -> El {
     options(p, rows).key("recording")
 }
 
+/// The Screen recording transcript lab: its action starts the area picker on
+/// macOS (the shortcut opens the same area selection), and its shortcut uses
+/// the shared recording shortcut.
+pub(super) fn transcript_card(ui: &Ui, p: Paint) -> El {
+    let state = &ui.lab_store.recording;
+    let s = &ui.settings.screenshots;
+    let needs_save = !ui.platform.caps.recording_options && !s.record_save_file;
+    let mut rows = vec![setting_row(
+        p,
+        "screen-recording-transcript-action",
+        tr("Screen recording"),
+        None,
+        button_enabled(
+            p,
+            "toggle-screen-recording-transcript",
+            if state.active {
+                tr("Stop recording")
+            } else {
+                tr("Start recording")
+            },
+            ButtonKind::Secondary,
+            !needs_save || state.active,
+            |ui, _| toggle_transcript(ui),
+        ),
+    )];
+    if needs_save {
+        rows.push(toggle_row(
+            p,
+            "record-save-file-transcript",
+            tr("Save file"),
+            None,
+            false,
+            |ui| {
+                ui.update(|s| s.screenshots.record_save_file = true);
+            },
+        ));
+    }
+    if ui.records_shortcuts() {
+        rows.push(shortcut_row(ui, p, "screen-recording-transcript-shortcut"));
+    }
+    #[cfg(target_os = "macos")]
+    if !ui.settings.labs.screenshots && crate::screenshots::system_takes_shortcut() {
+        rows.push(super::screenshots::system_shortcut_notice(p, true));
+    }
+    if state.failed {
+        rows.push(note(
+            "recording-transcript-error",
+            tr("Recording failed."),
+            p.danger(),
+        ));
+    }
+    options(p, rows).key("recording-transcript")
+}
+
 /// Both the sidebar and Labs search lead to the independent recording card.
 pub(super) fn terms(mut terms: String, advanced: bool) -> String {
     let mut add = |term: &str| {
@@ -239,6 +295,22 @@ pub(super) fn terms(mut terms: String, advanced: bool) -> String {
         }
     }
     terms
+}
+
+fn shortcut_row(ui: &Ui, p: Paint, key: &'static str) -> El {
+    let s = &ui.settings.screenshots;
+    let needs_save = !ui.platform.caps.recording_options && !s.record_save_file;
+    let conflict = !needs_save
+        && s.record_hotkey.is_some()
+        && ui.settings.active_screenshot_record_hotkey().is_none();
+    let description = if conflict {
+        Some((tr("Already in use").to_owned(), p.danger()))
+    } else if s.record_hotkey.is_some() {
+        settings::granted(ui, p, ShortcutTarget::ScreenshotRecord)
+    } else {
+        None
+    };
+    described_row(p, key, tr("Shortcut"), description, record_control(ui, p))
 }
 
 fn record_control(ui: &Ui, p: Paint) -> El {

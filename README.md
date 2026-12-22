@@ -5,6 +5,11 @@
 ArgenHex is a fork of [Hex](https://github.com/anomalyco/hex) with native
 Spanish/Rioplatense dictation cleanup on macOS, Windows and Linux. See [ARGENHEX.md](ARGENHEX.md).
 
+With Labs › Screen recording transcript, one shortcut selects an area, records
+it while you talk, and copies what you said when you stop, ready to paste to a
+coding agent. Download the macOS app from
+[Releases](https://github.com/ram4-dev/ArgenHex/releases).
+
 <a href="https://opencode.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://opencode.ai/brand/badges/opencode-built-with-g-dark-20.svg"><img alt="Built with OpenCode" src="https://opencode.ai/brand/badges/opencode-built-with-g-light-20.svg" height="20" /></picture></a>
 
 Hex is local voice dictation for Mac, Windows and Linux. Hold a key, speak, and

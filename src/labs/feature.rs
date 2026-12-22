@@ -243,6 +243,7 @@ define_features! {
         "screenshots.record_copy_file",
         "screenshots.record_open_editor"
     ];
+    ScreenRecordingTranscript => labs(screen_recording_transcript), "screen-recording-transcript", Annotate, Everyone, EVERY, 20261221;
     AnnotateReplay => labs(annotate_replay), "annotate-replay", Annotate, Everyone, MACOS, 20261104, extra: ["capture.replay_hotkey"];
     CapsLockDictation => labs(caps_lock_dictation), "caps-lock-dictation", Shortcuts, Everyone, MACOS, 20261107, extra: ["labs.caps_lock_light"];
     OpenCodeInWsl => labs(opencode_in_wsl), "opencode-in-wsl", Output, Everyone, WINDOWS, 20261108;
@@ -396,7 +397,7 @@ impl Feature {
                     false
                 }
             }
-            Self::ScreenRecording => cfg!(hex_capture),
+            Self::ScreenRecording | Self::ScreenRecordingTranscript => cfg!(hex_capture),
             _ => self.oses().contains(&Os::CURRENT),
         }
     }
@@ -427,7 +428,7 @@ impl Feature {
                 // it falls back as a fresh load would.
                 settings.normalize_double_tap_settings();
             }
-            Self::ScreenRecording =>
+            Self::ScreenRecording | Self::ScreenRecordingTranscript =>
             {
                 #[cfg(hex_capture)]
                 if self.on(settings) {

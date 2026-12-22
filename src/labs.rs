@@ -459,6 +459,7 @@ pub fn log_launch() {
         learn_from_corrections = crate::app_settings::learn_from_corrections(),
         cursor_context = cursor_context(),
         screen_recording = screen_recording(),
+        screen_recording_transcript = screen_recording_transcript(),
         copy_dictation_audio = copy_dictation_audio(),
         hold_through_keys = hold_through_keys(),
         "labs"
@@ -1189,6 +1190,7 @@ mod tests {
             typed_text: true,
             live_text: true,
             screen_recording: true,
+            screen_recording_transcript: true,
             ..LabsSettings::default()
         };
         let bank = encode(&labs);
@@ -1203,6 +1205,10 @@ mod tests {
         );
         assert_eq!(bank.is_on(Feature::TypedText), cfg!(target_os = "linux"));
         assert_eq!(bank.is_on(Feature::ScreenRecording), cfg!(hex_capture));
+        assert_eq!(
+            bank.is_on(Feature::ScreenRecordingTranscript),
+            cfg!(hex_capture)
+        );
     }
 
     #[test]
@@ -1412,6 +1418,20 @@ mod tests {
         assert!(!screenshots());
         apply(&base);
         assert!(!screen_recording());
+    }
+
+    #[test]
+    fn screen_recording_transcript_enables_recording_gate() {
+        let base = LabsSettings::default();
+        apply(&LabsSettings {
+            screen_recording_transcript: true,
+            ..base.clone()
+        });
+        assert_eq!(screen_recording(), cfg!(hex_capture));
+        assert_eq!(screen_recording_transcript(), cfg!(hex_capture));
+        apply(&base);
+        assert!(!screen_recording());
+        assert!(!screen_recording_transcript());
     }
 
     #[test]
