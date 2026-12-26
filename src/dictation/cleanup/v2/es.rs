@@ -8,6 +8,7 @@ use std::time::Instant;
 
 use serde::Deserialize;
 
+use super::super::guard::ProtectedTerms;
 use super::super::stage::Skip;
 use tokutil::Label;
 
@@ -154,7 +155,7 @@ impl Runtime {
             }
             let encoded = self.tokenizer.encode_words(chunk, self.config.max_seq_len);
             let ids: Vec<i32> = encoded.ids.iter().map(|&id| id as i32).collect();
-            let rows = match &self.backend {
+            let rows: Vec<[f32; 4]> = match &self.backend {
                 #[cfg(target_os = "macos")]
                 Backend::CoreMl(model) => core_ml(model, &ids)?,
                 Backend::Onnx(model) => {
@@ -200,9 +201,11 @@ pub(super) fn argmax(logits: &[f32; 4]) -> Label {
 pub(super) fn apply(
     tokens: &[String],
     raw: &[Label],
+    protected: &ProtectedTerms,
 ) -> (String, Vec<super::decode::Action>, usize) {
     let smooth = tokutil::smooth_labels(tokens, raw);
-    let safe = tokutil::safe_labels(tokens, &smooth);
+    let mut safe = tokutil::safe_labels(tokens, &smooth);
+    let restored = keep_protected(tokens, &mut safe, protected);
     let text = tokutil::cleanup_text(tokens, &safe);
     let actions = safe
         .iter()
@@ -213,7 +216,54 @@ pub(super) fn apply(
             Label::Cue => super::decode::Action::DeleteCorrection,
         })
         .collect();
-    (text, actions, 0)
+    (text, actions, restored)
+}
+
+/// Keeps every deletion that would lose a vocabulary term, whole, and answers
+/// how many terms that kept: part of one ("Usá npm" from "Usá pnpm, no npm")
+/// can say the opposite. As in English, a correction said out loud or a repeat
+/// still removes a term.
+fn keep_protected(tokens: &[String], labels: &mut [Label], protected: &ProtectedTerms) -> usize {
+    let mut restored = 0;
+    let mut start = 0;
+    while start < labels.len() {
+        if labels[start] == Label::Keep {
+            start += 1;
+            continue;
+        }
+        let end = labels[start..]
+            .iter()
+            .position(|label| *label == Label::Keep)
+            .map_or(labels.len(), |length| start + length);
+        if !corrects(&tokens[start..end]) {
+            let after = &tokens[end..tokens.len().min(end + (end - start))];
+            let lost = tokens[start..end]
+                .iter()
+                .filter(|token| protected.contains(token) && !says(after, token))
+                .count();
+            if lost > 0 {
+                labels[start..end].fill(Label::Keep);
+                restored += lost;
+            }
+        }
+        start = end;
+    }
+    restored
+}
+
+/// Whether the deleted words say they correct what came before: "perdón",
+/// "digo", "mejor", or a "no" with its pause. "pnpm, no npm" has none.
+fn corrects(deleted: &[String]) -> bool {
+    deleted.iter().enumerate().any(|(at, token)| {
+        let word = token.to_lowercase();
+        matches!(word.as_str(), "perdón" | "perdon" | "digo" | "mejor")
+            || (word == "no" && deleted.get(at + 1).is_some_and(|next| next == ","))
+    })
+}
+
+fn says(tokens: &[String], word: &str) -> bool {
+    let word = word.to_lowercase();
+    tokens.iter().any(|token| token.to_lowercase() == word)
 }
 
 #[cfg(not(test))]
@@ -352,7 +402,7 @@ mod tests {
         let tokens = tokutil::tokenize(text);
         let labels = runtime.score_line(text, None).expect("score line");
         assert_eq!(labels.len(), tokens.len());
-        let (rendered, _, _) = apply(&tokens, &labels);
+        let (rendered, _, _) = apply(&tokens, &labels, &ProtectedTerms::default());
         assert_eq!(rendered, "Che, fijate que el shader tiene un problema.");
     }
 
@@ -367,13 +417,49 @@ mod tests {
                 _ => Label::Keep,
             })
             .collect();
-        let (rendered, actions, restored) = apply(&tokens, &labels);
+        let (rendered, actions, restored) = apply(&tokens, &labels, &ProtectedTerms::default());
         assert_eq!(rendered, "Che, fijate que el shader tiene, un problema.");
         assert_eq!(restored, 0);
         assert!(
             actions
                 .iter()
                 .any(|a| matches!(a, super::super::decode::Action::DeleteFiller))
+        );
+    }
+
+    /// Deletes the tokens at `deleted`, with `terms` as the vocabulary.
+    fn applied(text: &str, deleted: std::ops::Range<usize>, terms: &[&str]) -> (String, usize) {
+        let tokens = tokutil::tokenize(text);
+        let labels: Vec<Label> = (0..tokens.len())
+            .map(|at| match deleted.contains(&at) {
+                true => Label::Restart,
+                false => Label::Keep,
+            })
+            .collect();
+        let protected = ProtectedTerms::new(terms.iter().copied());
+        let (rendered, _, restored) = apply(&tokens, &labels, &protected);
+        (rendered, restored)
+    }
+
+    #[test]
+    fn a_vocabulary_term_survives_a_deletion_nobody_said() {
+        let said = "Usá pnpm, no npm.";
+        assert_eq!(applied(said, 1..4, &[]), ("Usá npm.".to_owned(), 0));
+        assert_eq!(applied(said, 1..4, &["pnpm"]), (said.to_owned(), 1));
+        let said = "Fijate si bun rompe deno.";
+        assert_eq!(applied(said, 2..3, &["Bun"]), (said.to_owned(), 1));
+    }
+
+    #[test]
+    fn a_correction_or_a_repeat_still_removes_a_vocabulary_term() {
+        let terms = ["Codex", "webhook"];
+        assert_eq!(
+            applied("Avisale a Codex, no, perdón, a Claude.", 2..8, &terms),
+            ("Avisale a Claude.".to_owned(), 0)
+        );
+        assert_eq!(
+            applied("Quiero que el webhook, el webhook valide.", 2..5, &terms),
+            ("Quiero que el webhook valide.".to_owned(), 0)
         );
     }
 }

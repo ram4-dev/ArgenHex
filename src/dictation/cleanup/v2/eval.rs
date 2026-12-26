@@ -116,7 +116,7 @@ impl Model {
                         "the cleanup ES model answered fewer tokens than it was given".into(),
                     );
                 }
-                let (rendered, actions, _) = es::apply(&tokens, &labels);
+                let (rendered, actions, _) = es::apply(&tokens, &labels, terms);
                 Ok((rendered, actions.iter().map(|a| format!("{a:?}")).collect()))
             }
             Self::V3(model) => {
