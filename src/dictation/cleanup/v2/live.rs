@@ -50,7 +50,7 @@ impl Scored {
                         "the cleanup ES model answered fewer tokens than it was given".into(),
                     );
                 }
-                Ok(es::apply(&tokens, labels))
+                Ok(es::apply(&tokens, labels, protected))
             }
         }
     }
